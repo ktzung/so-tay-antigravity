@@ -1,0 +1,6 @@
+# Thư mục làm việc riêng của giáo viên — KHÔNG đẩy lên GitHub (chứa thông tin cá nhân + học liệu nội bộ)
+Thu_Ky_So_Toan_Nang/
+
+# Rác hệ điều hành / trình duyệt
+.DS_Store
+Thumbs.db
