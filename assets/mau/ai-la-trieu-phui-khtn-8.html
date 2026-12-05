@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ai Là Triệu Phú 8 — Ôn tập KHTN 8 (Chuyển động &amp; Lực, Áp suất, Công – Cơ năng)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #050b18;
+    --panel: rgba(15, 23, 42, 0.92);
+    --line: rgba(148, 163, 184, 0.25);
+    --txt: #f8fafc;
+    --muted: #9fb2cc;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --ok: #22c55e;
+    --bad: #ef4444;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 700px at 12% -10%, #12325c 0%, transparent 60%),
+                radial-gradient(1000px 600px at 100% 0%, #3a2050 0%, transparent 55%), var(--bg);
+    color: var(--txt); min-height: 100vh;
+  }
+  button { font-family: inherit; }
+  .hidden { display: none !important; }
+  kbd { background: #1e293b; border: 1px solid #334155; border-bottom-width: 2px; border-radius: 6px; padding: 2px 8px; font-family: 'Consolas', monospace; font-size: .88em; color: #7dd3fc; white-space: nowrap; }
+
+  /* ---------- THANH TRÊN CÙNG ---------- */
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 18px; border-bottom: 1px solid var(--line); background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 20; }
+  .brand { min-width: 0; }
+  .brand h1 { font-size: clamp(.95rem, 1.35vw, 1.2rem); letter-spacing: .4px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand p { font-size: clamp(.7rem, .92vw, .82rem); color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .round-chip { border: 1px solid rgba(56,189,248,.45); background: rgba(56,189,248,.14); color: #bae6fd; padding: 5px 13px; border-radius: 999px; font-weight: 800; font-size: clamp(.8rem, 1vw, .95rem); white-space: nowrap; }
+  .prize-chip { border: 1px solid rgba(251,191,36,.5); background: rgba(251,191,36,.16); color: #fde68a; padding: 5px 13px; border-radius: 999px; font-weight: 900; font-size: clamp(.8rem, 1vw, .95rem); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .player-chip { border: 1px solid var(--line); background: rgba(15,23,42,.9); color: #e2e8f0; padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: .82rem; white-space: nowrap; }
+  .spacer { flex: 1 1 auto; }
+  .tabs { display: flex; gap: 4px; background: rgba(15,23,42,.8); padding: 4px; border-radius: 11px; border: 1px solid var(--line); }
+  .tabs button { border: 0; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; padding: 6px 11px; border-radius: 8px; font-size: .84rem; }
+  .tabs button.on { background: var(--accent); color: #04121f; }
+  .tabs button:hover:not(.on) { color: #e2e8f0; background: rgba(148,163,184,.14); }
+  .tools { display: flex; gap: 6px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: rgba(15,23,42,.85); color: #e2e8f0; font-size: .95rem; cursor: pointer; }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.on { background: var(--accent); color: #04121f; border-color: var(--accent); }
+  .icon-btn.muted { color: var(--bad); }
+  main { padding: 10px 18px 58px; max-width: 1720px; margin: 0 auto; }
+
+  /* ---------- BỐ CỤC SÂN THI ---------- */
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 14px; align-items: start; }
+  .left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+  /* ---------- HÀNG TRỢ GIÚP + ĐỒNG HỒ VÀNH ---------- */
+  .lifes { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .life { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 900; background: #10203c; border: 2px solid #2f4266; color: #e8f5ff; border-radius: 999px; padding: 7px 14px; font-size: clamp(.8rem, 1vw, .95rem); transition: all .16s ease; }
+  .life:hover:not(:disabled) { border-color: var(--gold); color: #fde68a; }
+  .life kbd { font-size: .78em; }
+  .life:disabled { cursor: not-allowed; opacity: .38; text-decoration: line-through; }
+  .ringbox { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .ringbox .lab { font-size: .7rem; letter-spacing: 1.2px; color: var(--muted); font-weight: 800; }
+  .ring { position: relative; width: 58px; height: 58px; flex: 0 0 58px; }
+  .ring svg { transform: rotate(-90deg); display: block; }
+  .ring circle { fill: none; stroke-width: 6; }
+  .ring .rbg { stroke: rgba(148,163,184,.2); }
+  .ring .rfg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .12s linear, stroke .2s; }
+  .ring.danger .rfg { stroke: var(--bad); }
+  .ring .rnum { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.05rem; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .ring.danger .rnum { color: var(--bad); animation: pulse .9s infinite; }
+  @keyframes pulse { 50% { opacity: .45; transform: scale(1.06); } }
+
+  /* ---------- THẺ CÂU HỎI + 4 PHƯƠNG ÁN ---------- */
+  .qcard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 13px 18px; box-shadow: 0 16px 46px rgba(0,0,0,.4); }
+  .qmeta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 7px; }
+  .qtag { font-size: .72rem; font-weight: 900; letter-spacing: 1.1px; color: var(--gold); text-transform: uppercase; }
+  .qnum { font-size: .72rem; color: var(--muted); border: 1px solid var(--line); padding: 2px 9px; border-radius: 99px; }
+  .qsafe { font-size: .7rem; font-weight: 900; color: #04121f; background: var(--gold); padding: 2px 9px; border-radius: 99px; }
+  .qtext { font-size: clamp(1.05rem, 1.7vw, 1.5rem); font-weight: 800; line-height: 1.34; letter-spacing: .2px; }
+  .qmath { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-top: 11px; }
+  .opt { display: flex; align-items: center; gap: 11px; text-align: left; cursor: pointer; color: #eef4fb; background: #131f38; border: 2px solid #2a3a5c; border-radius: 13px; padding: 9px 13px; font-size: clamp(.9rem, 1.2vw, 1.08rem); font-weight: 700; transition: all .16s ease; min-height: 44px; }
+  .opt .opt-letter { flex: 0 0 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: #223354; color: #93c5fd; font-weight: 900; font-size: .95em; }
+  .opt:hover:not(.locked) { border-color: var(--accent); transform: translateX(3px); }
+  .opt.picked { border-color: var(--gold); background: rgba(251,191,36,.16); }
+  .opt.picked .opt-letter { background: var(--gold); color: #241a02; }
+  .opt.correct { border-color: var(--ok); background: rgba(34,197,94,.22); box-shadow: 0 0 0 3px rgba(34,197,94,.28); }
+  .opt.correct .opt-letter { background: var(--ok); color: #04210f; }
+  .opt.wrong { border-color: var(--bad); background: rgba(239,68,68,.2); }
+  .opt.wrong .opt-letter { background: var(--bad); color: #2a0505; }
+  .opt.locked { cursor: default; }
+  .opt.dim { opacity: .45; }
+  .opt.gone { opacity: .16; pointer-events: none; filter: grayscale(1); }
+  .opt.gone .opt-text { text-decoration: line-through; }
+  .opt .opt-mark { margin-left: auto; font-size: .68rem; font-weight: 900; color: var(--muted); white-space: nowrap; }
+
+  .explain { margin-top: 11px; padding: 10px 14px; border-radius: 12px; display: none; background: rgba(56,189,248,.12); border-left: 5px solid var(--accent); font-size: clamp(.86rem, 1.05vw, .98rem); line-height: 1.46; color: #e8f5ff; }
+  .explain.show { display: block; }
+  .explain b { color: var(--gold); }
+  .explain div { margin-top: 4px; color: #cbd5e1; font-weight: 700; font-size: .9em; }
+  .explain.ok { background: rgba(34,197,94,.14); border-left-color: var(--ok); }
+  .explain.bad { background: rgba(239,68,68,.13); border-left-color: var(--bad); }
+  .banner { border-radius: 14px; padding: 9px 16px; text-align: center; background: rgba(2, 6, 23, .72); border: 1px solid var(--line); font-size: clamp(.88rem, 1.35vw, 1.1rem); font-weight: 900; letter-spacing: .5px; color: #cbd5e1; }
+  .banner.good { border-color: var(--ok); color: #bbf7d0; background: rgba(34,197,94,.15); }
+  .banner.bad { border-color: var(--bad); color: #fecaca; background: rgba(239,68,68,.14); }
+  .banner.gold { border-color: var(--gold); color: #fde68a; background: rgba(251,191,36,.14); }
+
+  /* ---------- BẬC THANG PHẦN THƯỞNG ---------- */
+  .ladder { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 10px 12px; }
+  .lad-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .lad-head h2 { font-size: .78rem; letter-spacing: 1.3px; color: var(--accent); text-transform: uppercase; }
+  .lad-head span { font-size: .66rem; color: var(--muted); }
+  .lad-list { display: grid; gap: 3px; }
+  .lad-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; border-radius: 8px; padding: 3px 8px; border: 1px solid transparent; font-size: .74rem; background: rgba(2,6,23,.5); color: #b9c9de; }
+  .lad-row .ln { font-weight: 900; color: var(--muted); font-size: .7rem; }
+  .lad-row .lm { font-weight: 800; letter-spacing: .3px; font-variant-numeric: tabular-nums; }
+  .lad-row .ls { font-size: .64rem; font-weight: 900; color: var(--gold); white-space: nowrap; }
+  .lad-row.safe { border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.08); color: #fde68a; }
+  .lad-row.pass { color: #86efac; background: rgba(34,197,94,.1); }
+  .lad-row.pass .ls { color: var(--ok); }
+  .lad-row.on { border-color: var(--gold); background: rgba(251,191,36,.2); color: #fff7e0; font-size: .8rem; padding: 5px 8px; box-shadow: 0 0 0 2px rgba(251,191,36,.3); }
+  .lad-row.on .lm { font-weight: 900; }
+  .lad-note { margin-top: 8px; font-size: .66rem; color: var(--muted); line-height: 1.35; border-top: 1px dashed var(--line); padding-top: 6px; }
+
+  /* ---------- NÚT ---------- */
+  .btn { border: 0; border-radius: 11px; padding: 9px 14px; font-size: .93rem; font-weight: 800; cursor: pointer; background: #0284c7; color: #fff; transition: filter .15s ease, transform .1s ease; }
+  .btn:hover { filter: brightness(1.14); }
+  .btn:active { transform: scale(.985); }
+  .btn.gold { background: var(--gold); color: #241a02; }
+  .btn.ok { background: #15803d; }
+  .btn.ghost { background: #24344f; color: #dbe6f5; }
+  .btn.small { padding: 7px 10px; font-size: .84rem; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn kbd { background: rgba(0,0,0,.28); border-radius: 5px; padding: 1px 5px; font-size: .78em; font-family: inherit; }
+  .ctl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 7px; }
+
+  /* ---------- BẢNG ĐÁP ÁN GIÁO VIÊN ---------- */
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; }
+  .panel-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .panel-head h2 { font-size: clamp(1.15rem, 2vw, 1.6rem); color: var(--accent); }
+  .panel-head p { color: var(--muted); font-size: .92rem; }
+  .ans-item { padding: 10px 13px; border-radius: 12px; background: rgba(2,6,23,.55); border: 1px solid var(--line); margin-bottom: 7px; }
+  .ans-q { font-weight: 800; font-size: 1rem; margin-bottom: 5px; }
+  .ans-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 3px 14px; font-size: .93rem; color: #cbd5e1; }
+  .ans-opts .key { color: #86efac; font-weight: 800; }
+  .ans-ex { margin-top: 5px; font-size: .88rem; color: var(--muted); }
+
+  /* ---------- LỚP PHỦ + CHỨNG NHẬN ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(2, 6, 23, .92); backdrop-filter: blur(6px); }
+  .overlay.show { display: flex; overflow-y: auto; }
+  .ov-card { max-width: 900px; width: 100%; margin: auto; text-align: center; background: #0c1730; border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .ov-kicker { font-size: .8rem; letter-spacing: 2.2px; font-weight: 900; color: var(--gold); text-transform: uppercase; }
+  .ov-card h2 { font-size: clamp(1.5rem, 3.6vw, 2.5rem); margin: 10px 0 8px; line-height: 1.15; }
+  .ov-sub { color: #cbd5e1; font-size: clamp(.92rem, 1.5vw, 1.12rem); line-height: 1.5; }
+  .ov-rules { display: grid; gap: 7px; margin: 18px auto; text-align: left; max-width: 700px; }
+  .ov-rules div { display: flex; gap: 12px; align-items: baseline; background: rgba(2,6,23,.7); border: 1px solid var(--line); border-radius: 12px; padding: 9px 14px; font-size: .95rem; }
+  .ov-rules b { color: var(--accent); flex: 0 0 160px; }
+  .ov-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 18px 0; }
+  .ov-grid .pod { background: rgba(2,6,23,.7); border: 1px solid var(--line); border-radius: 14px; padding: 14px 10px; }
+  .ov-grid .pod.first { border-color: var(--gold); background: rgba(251,191,36,.14); }
+  .ov-grid .pod .lb { font-size: .7rem; color: var(--muted); letter-spacing: .8px; font-weight: 800; }
+  .ov-grid .pod .vl { font-weight: 900; font-size: 1.3rem; color: var(--accent); margin-top: 3px; }
+  .ov-grid .pod.first .vl { color: var(--gold); }
+  .certbox { border: 3px double var(--gold); border-radius: 18px; padding: 20px 18px; background: rgba(251,191,36,.06); }
+  .certbox .ct { font-size: .74rem; letter-spacing: 3px; color: var(--gold); font-weight: 900; }
+  .certbox .cname { font-size: clamp(1.8rem, 4.4vw, 3rem); font-weight: 900; letter-spacing: 2px; margin: 8px 0 2px; color: #fff; }
+  .certbox .cln { color: #cbd5e1; font-size: .95rem; }
+  .certbox .cfoot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; font-size: .82rem; color: var(--muted); }
+
+  /* ---------- PANEL TRỢ GIÚP ---------- */
+  .panel-pop { position: fixed; inset: 0; z-index: 46; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(2,6,23,.82); backdrop-filter: blur(4px); }
+  .panel-pop.show { display: flex; }
+  .pop-card { max-width: 620px; width: 100%; background: #0c1730; border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  .pop-card h3 { color: var(--gold); font-size: 1.2rem; margin-bottom: 4px; }
+  .pop-card .ph { color: var(--muted); font-size: .86rem; margin-bottom: 14px; }
+  .vote-row { display: grid; grid-template-columns: 30px minmax(90px, 1.2fr) minmax(60px, 4fr) 54px; gap: 9px; align-items: center; margin-bottom: 8px; }
+  .vote-row .vl { font-weight: 900; color: var(--accent); }
+  .vote-row input { width: 100%; background: #132340; border: 1px solid var(--line); color: var(--txt); border-radius: 8px; padding: 7px 9px; font-size: .95rem; text-align: center; font-family: inherit; }
+  .vote-bar { height: 20px; border-radius: 99px; background: rgba(148,163,184,.16); overflow: hidden; }
+  .vote-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #a78bfa); transition: width .35s ease; }
+  .vote-pct { font-size: .82rem; color: #cbd5e1; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+  .vote-sum { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(56,189,248,.12); border-left: 4px solid var(--accent); font-weight: 800; font-size: .95rem; }
+  .hint-box { text-align: left; background: rgba(251,191,36,.1); border-left: 5px solid var(--gold); border-radius: 12px; padding: 12px 15px; font-size: 1.02rem; line-height: 1.5; color: #fff8e6; }
+
+  /* ---------- BẢNG CHỦ TỌA ---------- */
+  .host { position: fixed; top: 0; right: 0; bottom: 0; width: min(430px, 94vw); z-index: 50; background: #0a1428; border-left: 1px solid var(--line); box-shadow: -20px 0 60px rgba(0,0,0,.55); transform: translateX(102%); transition: transform .28s ease; overflow-y: auto; padding: 18px; }
+  .host.show { transform: none; }
+  .host h2 { font-size: 1.12rem; color: var(--accent); margin-bottom: 4px; }
+  .host .sub { font-size: .82rem; color: var(--muted); margin-bottom: 12px; }
+  .host section { margin-bottom: 16px; border-top: 1px dashed var(--line); padding-top: 12px; }
+  .host section > h3 { font-size: .78rem; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); margin-bottom: 9px; }
+  .host label { display: block; font-size: .82rem; color: var(--muted); margin: 7px 0 3px; }
+  .host input[type=text], .host input[type=number] { width: 100%; background: #132340; border: 1px solid var(--line); color: var(--txt); border-radius: 9px; padding: 8px 10px; font-size: .98rem; font-family: inherit; }
+  .host input[type=number] { text-align: center; }
+  .hp-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .hp-band { display: grid; grid-template-columns: minmax(0, 1fr) 66px; gap: 7px; align-items: center; margin-bottom: 7px; }
+  .hp-band .bl { font-size: .82rem; color: #cbd5e1; font-weight: 700; }
+  .hp-mini { border: 1px solid var(--line); background: #132340; color: #e2e8f0; border-radius: 8px; padding: 7px 9px; font-weight: 800; cursor: pointer; }
+  .hp-log { list-style: none; font-size: .82rem; color: var(--muted); display: grid; gap: 5px; max-height: 140px; overflow-y: auto; }
+  .hp-log li { border-left: 2px solid var(--line); padding-left: 9px; }
+  .hp-close { position: absolute; top: 14px; right: 14px; }
+  .hp-full { width: 100%; }
+
+  /* ---------- TRỢ GIÚP ---------- */
+  .help { position: fixed; inset: 0; z-index: 55; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(2,6,23,.9); }
+  .help.show { display: flex; overflow-y: auto; }
+  .help-card { max-width: 840px; width: 100%; margin: auto; max-height: 90vh; overflow-y: auto; background: #0c1730; border: 1px solid var(--line); border-radius: 20px; padding: 24px 26px; }
+  .help-card h2 { color: var(--accent); font-size: 1.4rem; margin-bottom: 6px; }
+  .help-card h3 { color: var(--gold); font-size: .82rem; letter-spacing: 1.4px; text-transform: uppercase; margin: 18px 0 8px; }
+  .help-card ul { list-style: none; display: grid; gap: 7px; }
+  .help-card ul li { border-left: 3px solid var(--accent); padding-left: 12px; line-height: 1.5; }
+  .help-card ol { padding-left: 22px; line-height: 1.7; }
+
+  /* ---------- CHẠY CUỐI TRANG + CREDIT ---------- */
+  .ticker { position: fixed; bottom: 20px; left: 0; right: 0; z-index: 15; pointer-events: none; background: rgba(2,6,23,.86); border-top: 1px solid var(--line); padding: 4px 14px; text-align: center; font-size: .78rem; line-height: 1.4; color: #cbd5e1; }
+  .ticker b { color: var(--gold); }
+  .credit { position: fixed; bottom: 4px; left: 0; right: 0; z-index: 15; text-align: center; font-size: .66rem; color: rgba(148,163,184,.7); }
+  #toast { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%) translateY(16px); z-index: 60; background: var(--gold); color: #241a02; font-weight: 900; padding: 9px 18px; border-radius: 999px; opacity: 0; transition: all .22s ease; pointer-events: none; font-size: .9rem; max-width: 92vw; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (min-width: 1600px) {
+    .qtext { font-size: clamp(1.4rem, 2vw, 2rem); }
+    .opt { font-size: clamp(1.1rem, 1.4vw, 1.3rem); }
+    .banner { font-size: 1.3rem; }
+    .stage { grid-template-columns: minmax(0, 1fr) 340px; }
+    .lad-row { font-size: .82rem; }
+  }
+  @media (max-width: 980px) {
+    .stage { grid-template-columns: minmax(0, 1fr); }
+    .opts { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .lad-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    header { padding: 9px 12px; gap: 7px; }
+    main { padding: 10px 10px 62px; }
+    .qcard { padding: 12px 13px; }
+    .opts { grid-template-columns: minmax(0, 1fr); }
+    .brand p, .lad-head span { display: none; }
+    .tabs button { padding: 6px 8px; font-size: .76rem; }
+    .icon-btn { width: 32px; height: 32px; }
+    .life { padding: 6px 11px; }
+    .ringbox { margin-left: 0; }
+    .lad-list { grid-template-columns: minmax(0, 1fr); }
+    .ov-rules b { flex-basis: 100%; }
+    .vote-row { grid-template-columns: 24px 62px minmax(0, 1fr) 46px; }
+    .ticker { font-size: .7rem; bottom: 18px; }
+  }
+
+  /* ---------- PHIẾU IN (mất điện, mất mạng) ---------- */
+  #print-sheet { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 15mm 14mm; }
+    body { background: #fff !important; color: #000 !important; }
+    body > *:not(#print-sheet) { display: none !important; }
+    #print-sheet { display: block !important; font-family: 'Times New Roman', serif; font-size: 12pt; color: #000; }
+    .pr-title { font-size: 17pt; font-weight: bold; text-align: center; }
+    .pr-sub { text-align: center; margin: 4px 0 10px; font-size: 11.5pt; }
+    .pr-line { border-top: 1.4pt solid #000; margin: 8px 0 14px; }
+    .pr-meta { font-size: 10.5pt; margin-bottom: 12px; }
+    .pr-sec { font-weight: bold; margin: 14px 0 6px; text-transform: uppercase; font-size: 12pt; page-break-after: avoid; }
+    .pr-q { margin: 0 0 9px 0; page-break-inside: avoid; }
+    .pr-qt { font-weight: bold; page-break-after: avoid; }
+    .pr-opts { margin: 2px 0 2px 22px; }
+    .pr-ans { font-size: 9.5pt; color: #14532d; }
+    .pr-tbl { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+    .pr-tbl th, .pr-tbl td { border: .7pt solid #000; padding: 5px 6px; text-align: center; }
+    .pr-tbl th { background: #eee; }
+    .pr-tbl td.code { text-align: left; font-weight: bold; }
+    .pr-note { margin-top: 12px; font-size: 9.5pt; }
+    .pr-foot { margin-top: 10px; font-size: 9pt; border-top: .6pt solid #999; padding-top: 6px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="brand-title">AI LÀ TRIỆU PHÚ — KHTN 8</h1>
+      <p id="brand-sub">Ôn tập: Chuyển động &amp; Lực • Áp suất • Công – Cơ năng</p>
+    </div>
+    <span class="round-chip" id="level-chip">Mốc 1/16</span>
+    <span class="prize-chip" id="prize-chip">0đ</span>
+    <span class="player-chip" id="player-chip">Người chơi: HS01</span>
+    <span class="spacer"></span>
+    <div class="tabs">
+      <button id="nav-play" class="on">Sân thi</button>
+      <button id="nav-key">Đáp án (GV)</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="btn-print" title="In phiếu dự phòng (P)">🖨</button>
+      <button class="icon-btn" id="btn-sound" title="Bật/tắt chuông (M)">🔊</button>
+      <button class="icon-btn" id="btn-full" title="Toàn màn hình (F)">⛶</button>
+      <button class="icon-btn" id="btn-help" title="Trợ giúp (?)">?</button>
+      <button class="icon-btn" id="btn-host" title="Bảng chủ tọa (H)">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ SÂN THI ============ -->
+    <section id="view-play">
+      <div class="stage">
+        <div class="left">
+          <div class="lifes">
+            <button class="life" id="life-fifty">50 – 50 <kbd>5</kbd></button>
+            <button class="life" id="life-vote">Hỏi ý kiến lớp <kbd>C</kbd></button>
+            <button class="life" id="life-comp">Trợ giúp máy tính <kbd>G</kbd></button>
+            <div class="ringbox">
+              <span class="lab">THỜI GIAN</span>
+              <div class="ring" id="ring">
+                <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+                  <circle class="rbg" cx="29" cy="29" r="25"></circle>
+                  <circle class="rfg" id="ring-fg" cx="29" cy="29" r="25" stroke-dasharray="157" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="rnum" id="ring-num">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="qcard">
+            <div class="qmeta">
+              <span class="qtag" id="q-tag"></span>
+              <span class="qnum" id="q-num"></span>
+              <span class="qsafe hidden" id="q-safe">Mốc an toàn</span>
+            </div>
+            <p class="qtext qmath" id="q-text"></p>
+            <div class="opts" id="options"></div>
+            <div class="explain" id="explain"></div>
+          </div>
+          <div class="banner" id="banner"></div>
+          <div class="ctl-row">
+            <button class="btn" id="ctl-start">Bắt đầu <kbd>SPACE</kbd></button>
+            <button class="btn gold" id="ctl-lock">Chốt đáp án <kbd>ENTER</kbd></button>
+            <button class="btn ok" id="ctl-next">Câu tiếp <kbd>N</kbd></button>
+            <button class="btn ghost" id="ctl-quit">Bỏ cuộc <kbd>Q</kbd></button>
+          </div>
+        </div>
+        <aside class="ladder">
+          <div class="lad-head"><h2>Bậc thang thưởng</h2><span>16 mốc</span></div>
+          <div class="lad-list" id="lad-list"></div>
+          <p class="lad-note">★ Mốc chắc chắn thắng. Tiền thưởng chỉ là động viên trong lớp, không phải giải thưởng thật.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ BẢNG ĐÁP ÁN GIÁO VIÊN ============ -->
+    <section id="view-key" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>ĐÁP ÁN &amp; LỜI GIẢI — CHỈ GIÁO VIÊN</h2>
+          <p>Đối chiếu nhanh khi đồng nghiệp chủ trì trận thi, hoặc dùng làm phiếu kiểm tra 10 phút.</p>
+        </div>
+        <div id="answer-list"></div>
+        <div class="ans-ex" id="key-foot"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ LỚP PHỦ: INTRO / TẠM DỪNG / CHỨNG NHẬN ============ -->
+  <div class="overlay" id="overlay">
+    <div class="ov-card">
+      <div class="ov-kicker" id="ov-kicker">SẴN SÀNG</div>
+      <h2 id="ov-title">AI LÀ TRIỆU PHÚ — KHTN 8</h2>
+      <p class="ov-sub" id="ov-sub"></p>
+      <div class="ov-rules" id="ov-rules"></div>
+      <div class="ov-grid hidden" id="ov-grid"></div>
+      <div class="certbox hidden" id="ov-cert"></div>
+      <div class="ov-actions" id="ov-actions"></div>
+    </div>
+  </div>
+
+  <!-- ============ PANEL HỎI Ý KIẾN LỚP ============ -->
+  <div class="panel-pop" id="vote-pop">
+    <div class="pop-card">
+      <h3>Hỏi ý kiến cả lớp</h3>
+      <p class="ph">Chủ tọa đếm tay giơ theo từng phương án rồi nhập số liệu. Lớp chỉ góp ý — người chơi vẫn tự quyết định.</p>
+      <div id="vote-rows"></div>
+      <div class="vote-sum" id="vote-sum">Chưa có số liệu.</div>
+      <div class="ov-actions" style="margin-top:14px">
+        <button class="btn ghost small" id="vote-zero">Xoá số liệu</button>
+        <button class="btn" id="vote-close">Đóng <kbd>ESC</kbd></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PANEL TRỢ GIÚP MÁY TÍNH ============ -->
+  <div class="panel-pop" id="comp-pop">
+    <div class="pop-card">
+      <h3>Trợ giúp máy tính</h3>
+      <p class="ph">Máy tính gợi ý cách làm, KHÔNG chỉ ra đáp án.</p>
+      <div class="hint-box" id="comp-hint"></div>
+      <div class="ov-actions" style="margin-top:14px"><button class="btn" id="comp-close">Đã hiểu <kbd>ESC</kbd></button></div>
+    </div>
+  </div>
+
+  <!-- ============ BẢNG CHỦ TỌA ============ -->
+  <aside class="host" id="host-panel" aria-label="Bảng điều khiển của chủ tọa">
+    <button class="icon-btn hp-close" id="hp-close">✕</button>
+    <h2>Chủ tọa điều khiển</h2>
+    <p class="sub">Đặt mã ẩn danh người chơi, sửa thời gian từng dải mốc, xử lý tình huống ngoài dự kiến.</p>
+    <section>
+      <h3>Người chơi (mã ẩn danh)</h3>
+      <label>Mã hiện trên màn hình</label>
+      <input type="text" id="hp-code" maxlength="10" placeholder="HS01" />
+      <p class="sub" style="margin:6px 0 0">Không nhập tên thật của học sinh — dùng mã HS01, HS02… theo Luật 91/2025/QH15.</p>
+      <div class="hp-grid3" style="margin-top:9px">
+        <button class="btn ghost small" id="hp-swap">Đổi người chơi</button>
+        <button class="btn ghost small" id="hp-swap-on">Chế đổi người: TẮT</button>
+        <button class="btn ghost small" id="hp-next4">Hết 4 câu</button>
+      </div>
+      <p class="sub" style="margin-top:6px">Bật "Chế đổi người" để mỗi bạn chơi 4 câu rồi tự đổi người, giữ nguyên bậc thang.</p>
+    </section>
+    <section>
+      <h3>Thời gian mỗi câu</h3>
+      <div class="hp-band"><span class="bl">Mốc 1 – 4 (giây)</span><input type="number" id="hp-b1" min="5" max="180" /></div>
+      <div class="hp-band"><span class="bl">Mốc 5 – 10 (giây)</span><input type="number" id="hp-b2" min="5" max="180" /></div>
+      <div class="hp-band"><span class="bl">Mốc 11 – 16</span><input type="text" id="hp-b3" maxlength="8" /></div>
+      <p class="sub" style="margin-top:6px">Mốc 11 – 16 gõ <b>free</b> để không giới hạn thời gian, hoặc gõ số giây.</p>
+    </section>
+    <section><h3>Nhảy tới mốc</h3><div class="hp-grid3" id="hp-levels"></div></section>
+    <section>
+      <h3>Tình huống ngoài dự kiến</h3>
+      <button class="btn ghost small hp-full" id="hp-force">Hiện đáp án ngay (bỏ qua bước chốt)</button>
+      <button class="btn ghost small hp-full" style="margin-top:7px" id="hp-mark-ok">Ghi nhận trả lời miệng ĐÚNG</button>
+      <button class="btn ghost small hp-full" style="margin-top:7px" id="hp-mark-bad">Ghi nhận trả lời miệng SAI</button>
+      <button class="btn ghost small hp-full" style="margin-top:7px" id="hp-skip">Bỏ qua câu này (không trừ)</button>
+      <button class="btn ghost small hp-full" style="margin-top:7px" id="hp-reset-life">Hồi phục cả 3 trợ giúp</button>
+    </section>
+    <section>
+      <h3>Phiếu in dự phòng</h3>
+      <button class="btn ghost small hp-full" id="hp-print-key">Đang BẬT — phiếu in kèm đáp án</button>
+      <button class="btn ghost small hp-full" style="margin-top:7px" id="hp-print-now">In ngay (phím P)</button>
+      <p class="sub" style="margin-top:7px">Tắt đáp án rồi in để phát cho học sinh làm phiếu kiểm tra.</p>
+    </section>
+    <section><h3>Nhật ký thao tác</h3><ul class="hp-log" id="hp-log"></ul></section>
+  </aside>
+
+  <!-- ============ TRỢ GIÚP ============ -->
+  <div class="help" id="help-modal">
+    <div class="help-card">
+      <h2>Cách tổ chức một trận "Ai là triệu phú" trên lớp</h2>
+      <p style="color:#9fb2cc">Một người chơi trên ghế nóng, cả lớp quan sát và cùng bỏ phiếu. ~12 phút cho 8 mốc, cả 16 mốc ~25 phút.</p>
+      <h3>Phím tắt cho chủ tọa</h3>
+      <ul>
+        <li><kbd>SPACE</kbd> bắt đầu / tiếp tục — <kbd>ENTER</kbd> chốt đáp án rồi mở đáp án — <kbd>N</kbd> câu tiếp theo</li>
+        <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> chọn đáp án A/B/C/D (chạm vào phương án cũng được)</li>
+        <li><kbd>A</kbd> <kbd>B</kbd> <kbd>D</kbd> chọn đáp án tương ứng; riêng <kbd>C</kbd> dành cho "Hỏi ý kiến lớp", nên đáp án C hãy chọn bằng phím <kbd>3</kbd></li>
+        <li><kbd>5</kbd> dùng 50 – 50 — <kbd>C</kbd> hỏi ý kiến lớp — <kbd>G</kbd> trợ giúp máy tính (mỗi trợ giúp chỉ dùng 1 lần)</li>
+        <li><kbd>Q</kbd> bỏ cuộc và giữ tiền ở mốc chắc chắn thắng — <kbd>K</kbd> mở chứng nhận — <kbd>H</kbd> bảng chủ tọa</li>
+        <li><kbd>P</kbd> in phiếu — <kbd>M</kbd> tắt tiếng — <kbd>F</kbd> toàn màn hình — <kbd>ESC</kbd> đóng bảng phụ — <kbd>?</kbd> trợ giúp</li>
+      </ul>
+      <h3>Kịch bản trên lớp</h3>
+      <ol>
+        <li>Chiếu toàn màn hình (<kbd>F</kbd>). Chủ tọa gõ mã ẩn danh (HS01…) trong bảng chủ tọa (<kbd>H</kbd>), tuyệt đối không dùng tên thật.</li>
+        <li>Nhấn <kbd>SPACE</kbd> mời người chơi ngồi ghế nóng — câu mốc 1 hiện ra, đồng hồ chạy.</li>
+        <li>Người chơi chọn phương án (<kbd>1</kbd>–<kbd>4</kbd>) rồi <kbd>ENTER</kbd> chốt; cả lớp im lặng hồi hộp, <kbd>ENTER</kbd> lần nữa mở đáp án.</li>
+        <li>Tắc thì dùng trợ giúp; <kbd>C</kbd> cho cả lớp giơ tay, chủ tọa nhập số tay từng phương án — đây là lúc cả lớp được nói.</li>
+        <li>Sai hoặc bỏ cuộc: trò về mốc chắc chắn thắng gần nhất (mốc 5 hoặc mốc 10). Đọc lời giải chuẩn sách giáo khoa trước khi sang câu sau.</li>
+        <li>Hết trận: mở chứng nhận (<kbd>K</kbd>) rồi in phiếu (<kbd>P</kbd>) lưu hồ sơ chuyên môn.</li>
+      </ol>
+      <h3>Đổi sang môn / bài khác</h3>
+      <p>Mở tệp này bằng VS Code / Notepad, tìm khối <b>SHOW_CONFIG</b> ở đầu tệp rồi thay chủ đề, bậc thang và bộ 16 câu hỏi —
+        hoặc nhờ Thư ký số: <i>"Lấy mẫu Ai là triệu phú KHTN 8, thay bộ câu hỏi sang bài <b>[tên bài]</b> lớp <b>[khối]</b>, giữ nguyên mọi thứ khác."</i></p>
+      <h3>Nếu mất điện / mất mạng</h3>
+      <p>Bấm <kbd>P</kbd> để in: 16 câu kèm đáp án toggle được + bảng ghi kết quả theo mã HS01…HS12. Tệp chạy 100% ngoại tuyến.</p>
+      <div class="ov-actions" style="margin-top:20px"><button class="btn" id="help-close">Đã hiểu</button></div>
+    </div>
+  </div>
+
+  <div class="ticker" id="ticker-bar"></div>
+  <div class="credit">Mẫu Ai là triệu phú — Thư ký số toàn năng • 1 tệp HTML, chạy 100% ngoại tuyến, không cần mạng • Câu hỏi soạn theo SGK KHTN 8, giáo viên kiểm duyệt</div>
+  <div id="toast"></div>
+  <div id="print-sheet"></div>
+
+  <script>
+    // =========================================================================
+    // KHU VỰC DỄ CHỈNH SỬA CHO GIÁO VIÊN / AI — THAY CHỦ ĐỀ & BỘ 16 CÂU HỎI TẠI ĐÂY
+    // Không cần biết lập trình: chỉ sửa phần nằm trong dấu " ", giữ nguyên dấu phẩy
+    // correct = số thứ tự đáp án đúng trong options (0 = A, 1 = B, 2 = C, 3 = D)
+    // hint = gợi ý cho trợ giúp máy tính (không nêu đáp án) — safety: "" = không, "nội dung" = lời dặn an toàn
+    // srcPage: "" = chưa chắc trang -> màn hình in ghi "nguồn: giáo viên tự bổ sung"
+    // seconds = 16 giá trị cho 16 mốc; gõ "free" để mốc đó không giới hạn thời gian
+    // =========================================================================
+    const SHOW_CONFIG = {
+      title: "AI LÀ TRIỆU PHÚ — KHTN 8",
+      subject: "Khoa học tự nhiên 8",
+      topic: "Ôn tập: Chuyển động & Lực • Áp suất • Công – Cơ năng",
+      sourceNote: "Title: 16 câu ôn tập KHTN 8 (mạch Vật lí) — Author: Thư ký số toàn năng (AI), giáo viên duyệt — Source: SGK KHTN 8, giáo viên tự bổ sung trang — License: dùng nội bộ lớp học.",
+      contestant: "HS01",
+      safeLevels: [5, 10],
+      levels: [100000, 200000, 300000, 400000, 500000, 800000, 1000000, 1500000,
+               2000000, 4000000, 6000000, 8000000, 10000000, 14000000, 16000000, 18000000],
+      seconds: [30, 30, 30, 30, 45, 45, 45, 45, 45, 45, "free", "free", "free", "free", "free", "free"],
+      questions: [
+        { q: "Tốc độ của chuyển động được tính bằng công thức nào?", options: ["v = s · t", "v = s / t", "v = t / s", "v = s + t"], correct: 1,
+          hint: "Tốc độ cho biết quãng đường đi được trong một đơn vị thời gian.", explain: "Tốc độ = quãng đường chia cho thời gian đi hết quãng đường đó: v = s/t.", srcPage: "", safety: false },
+        { q: "Trong hệ đơn vị đo hợp pháp của Việt Nam, đơn vị của tốc độ là:", options: ["m/s", "N", "Pa", "J"], correct: 0,
+          hint: "Đơn vị tốc độ = đơn vị quãng đường chia cho đơn vị thời gian.", explain: "Đơn vị chuẩn của tốc độ là mét trên giây (m/s); km/h cũng hay dùng nhưng phải đổi ra m/s khi tính (1 km/h = 1/3,6 m/s).", srcPage: "", safety: false },
+        { q: "Chuyển động đều là chuyển động có:", options: ["tốc độ tăng dần theo thời gian", "tốc độ không đổi theo thời gian", "tốc độ giảm dần theo thời gian", "quãng đường luôn bằng 0"], correct: 1,
+          hint: "Xét tốc độ thay đổi hay giữ nguyên trên những khoảng thời gian bằng nhau.", explain: "Chuyển động đều có tốc độ không đổi theo thời gian; chuyển động không đều có tốc độ thay đổi.", srcPage: "", safety: false },
+        { q: "Hành khách ngồi trong ô tô đang chạy trên đường. So với ghế ngồi thì hành khách:", options: ["đứng yên", "chuyển động nhanh dần", "chuyển động cùng chiều xe", "chuyển động ngược chiều xe"], correct: 0,
+          hint: "Vị trí của hành khách so với chiếc ghế có thay đổi không?", explain: "Hành khách đứng yên so với ghế nhưng chuyển động so với cột mốc bên đường — chuyển động hay đứng yên có tính tương đối, phụ thuộc vật làm mốc.", srcPage: "", safety: false },
+        { q: "Áp suất được tính bằng công thức nào?", options: ["p = F · S", "p = F / S", "p = S / F", "p = F + S"], correct: 1,
+          hint: "Áp suất là độ lớn của lực ép chia cho diện tích mặt bị ép.", explain: "Áp suất p = F/S, với F là lực ép vuông góc lên mặt bị ép, S là diện tích mặt bị ép.", srcPage: "", safety: false },
+        { q: "Đơn vị nào sau đây là đơn vị của áp suất?", options: ["N/m²", "N·m", "N·s", "kg/m³"], correct: 0,
+          hint: "p = F/S nên đơn vị của p là đơn vị lực chia cho đơn vị diện tích.", explain: "1 Paxcan (Pa) = 1 N/m². Jun (J) là đơn vị công, kilogam trên mét khối (kg/m³) là đơn vị khối lượng riêng.", srcPage: "", safety: false },
+        { q: "Lực ma sát trượt xuất hiện khi:", options: ["vật đứng yên trên mặt bàn nằm ngang", "vật trượt trên mặt tiếp xúc", "vật treo đứng yên trên dây", "vật không chịu lực nào"], correct: 1,
+          hint: "Ma sát trượt cần có sự trượt tương đối giữa hai mặt tiếp xúc.", explain: "Ma sát trượt xuất hiện ở mặt tiếp xúc khi vật trượt trên mặt phẳng; ma sát lăn xuất hiện khi vật lăn và thường nhỏ hơn ma sát trượt.", srcPage: "", safety: false },
+        { q: "Áp suất tác dụng lên đáy bình chứa chất lỏng KHÔNG phụ thuộc vào:", options: ["trọng lượng riêng của chất lỏng", "độ sâu của chất lỏng", "diện tích đáy bình", "giá trị gia tốc rơi tự do g"], correct: 2,
+          hint: "Viết công thức p = d·h rồi xem trong công thức có diện tích đáy không.", explain: "Áp suất chất lỏng tại một điểm là p = d·h (d: trọng lượng riêng của chất lỏng, h: độ sâu tính từ mặt thoáng), nên không phụ thuộc diện tích đáy bình.", srcPage: "", safety: false },
+        { q: "Công suất là công thực hiện được trong một đơn vị thời gian. Đơn vị của công suất là:", options: ["Jun (J)", "Oát (W) = J/s", "Niutơn (N)", "Paxcan (Pa)"], correct: 1,
+          hint: "P = A/t nên đơn vị của P là đơn vị công chia cho đơn vị thời gian.", explain: "P = A/t, đơn vị hợp pháp là Oát (W) với 1 W = 1 J/s; còn Jun (J) là đơn vị công.", srcPage: "", safety: false },
+        { q: "Cơ năng của vật (vật vừa chuyển động vừa ở trong trường trọng lực) bằng:", options: ["động năng cộng thế năng", "động năng trừ thế năng", "chỉ có động năng", "chỉ có thế năng"], correct: 0,
+          hint: "Cơ năng là tổng của hai dạng năng lượng cơ học.", explain: "Cơ năng = động năng + thế năng. Động năng phụ thuộc khối lượng và tốc độ; thế năng hấp dẫn phụ thuộc khối lượng và độ cao so với mốc.", srcPage: "", safety: false },
+        { q: "Vì sao nằm trên tấm ván rộng lại ít bị lún hơn đứng bằng hai chân trên cùng bãi lầy?", options: ["vì trọng lượng cơ thể giảm đi", "vì diện tích bị ép lớn nên áp suất nhỏ", "vì diện tích bị ép nhỏ nên áp suất lớn", "vì lực đẩy Ác-si-mét tăng lên"], correct: 1,
+          hint: "So sánh diện tích bị ép ở hai trường hợp rồi xét p = F/S.", explain: "Cùng lực ép F (trọng lượng người), tấm ván rộng làm diện tích bị ép S tăng nên áp suất p = F/S giảm, do đó ít bị lún hơn.", srcPage: "", safety: false },
+        { q: "Một lực ép F = 600 N tác dụng vuông góc lên diện tích bị ép S = 0,5 m². Áp suất bằng:", options: ["300 Pa", "1200 Pa", "120 Pa", "3000 Pa"], correct: 1,
+          hint: "Áp dụng p = F/S, diện tích phải lấy đơn vị m².", explain: "p = F/S = 600 / 0,5 = 1200 N/m² = 1200 Pa.", srcPage: "", safety: false },
+        { q: "Một xe chạy đều được quãng đường 36 km trong 30 phút. Tốc độ của xe là:", options: ["12 km/h", "72 km/h (bằng 20 m/s)", "36 km/h", "108 km/h"], correct: 1,
+          hint: "Đổi 30 phút = 0,5 h rồi tính v = s/t; muốn ra m/s thì chia km/h cho 3,6.", explain: "v = s/t = 36 km / 0,5 h = 72 km/h; đổi ra m/s: 72 / 3,6 = 20 m/s.", srcPage: "", safety: false },
+        { q: "Mặt đập ngăn nước thường làm hẹp ở trên, mở rộng ra ở dưới vì:", options: ["cho đẹp và đỡ tốn vật liệu", "áp suất nước tăng theo độ sâu nên chân đập chịu lực lớn hơn", "áp suất nước giảm theo độ sâu", "đáy đập chịu áp suất khí quyển lớn hơn"], correct: 1,
+          hint: "p = d·h: càng sâu thì h càng lớn nên áp suất càng lớn.", explain: "Áp suất chất lỏng p = d·h tăng theo độ sâu, chân đập bị nước đẩy mạnh hơn nên bản đập phải làm rộng và dày hơn để đập vững.",
+          srcPage: "", safety: "Liên hệ an toàn: không leo rào, không nhảy xuống hồ, bể nước hay kênh mương khi không có người lớn và biển báo an toàn." },
+        { q: "Một lực kéo F = 50 N hướng ngang làm vật dịch chuyển 8 m theo hướng của lực. Công của lực là:", options: ["6,25 J", "400 J", "4000 J", "0 J"], correct: 1,
+          hint: "A = F·s khi lực cùng hướng chuyển động; lực vuông góc hướng chuyển động thì công bằng 0.", explain: "A = F·s = 50 × 8 = 400 J. Nếu lực vuông góc với hướng chuyển động thì lực đó không sinh công cơ học.", srcPage: "", safety: false },
+        { q: "Vật được ném thẳng đứng lên cao, bỏ qua sức cản của không khí. Trong lúc bay lên:", options: ["động năng tăng, thế năng giảm, cơ năng không đổi", "động năng giảm, thế năng tăng, cơ năng không đổi", "động năng và thế năng đều tăng nên cơ năng tăng", "cơ năng giảm dần vì vật lên cao"], correct: 1,
+          hint: "Tốc độ giảm dần khi lên cao, độ cao tăng dần; không có sức cản thì cơ năng bảo toàn.", explain: "Vật lên cao nên tốc độ giảm (động năng giảm), độ cao tăng (thế năng tăng); động năng chuyển hoá thành thế năng và cơ năng được bảo toàn khi bỏ qua sức cản của không khí.", srcPage: "", safety: false }
+      ]
+    };
+    // =========================================================================
+    // BỘ MÁY VẬN HÀNH — không cần sửa khối này khi chỉ đổi câu hỏi
+    // =========================================================================
+    const CFG = SHOW_CONFIG;
+    const $ = (id) => document.getElementById(id);
+    const LETTERS = "ABCD";
+    const LAST = () => CFG.questions.length - 1;
+    const state = {
+      view: "play", phase: "intro",           // intro | question | locked | reveal | break | final
+      level: 0, picked: -1, outcome: "", failed: false,
+      timeLeft: 0, timeTotal: 0, timerId: null, lastWhole: 0,
+      lifelines: { fifty: false, vote: false, comp: false }, removed: [], votes: [0, 0, 0, 0], majority: -1,
+      correctCount: 0, winnings: 0, contestant: (CFG.contestant || "HS01").toUpperCase(),
+      playerNo: 1, askedThisPlayer: 0, perPlayer: 4, swapMode: false,
+      breakTitle: "", breakReason: "", breakResume: true, certPeek: false,
+      muted: false, answerKey: true, log: [], finished: false, startedAt: null
+    };
+
+    const Q = () => CFG.questions[Math.min(state.level, LAST())];
+    const isSafe = (lv) => (CFG.safeLevels || []).indexOf(lv + 1) >= 0;
+    const usedLives = () => ["fifty", "vote", "comp"].filter((k) => state.lifelines[k]).length;
+    function secondsOf(lv) {
+      const v = CFG.seconds[Math.min(lv, LAST())], n = Math.round(Number(v));
+      return (v === "free" || !isFinite(n) || n <= 0) ? "free" : Math.max(1, n);
+    }
+    function guarantee() {                 // tiền chắc chắn mang về nếu dừng/sai ngay lúc này
+      let g = 0;
+      (CFG.safeLevels || []).forEach((lv) => { if (state.correctCount >= lv) g = CFG.levels[lv - 1]; });
+      return g;
+    }
+    function money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ"; }
+    function srcOf(q) {
+      const p = (q && q.srcPage) ? String(q.srcPage).trim() : "";
+      return p ? ("Nguồn: SGK " + CFG.subject + ", trang " + p) : "Nguồn: giáo viên tự bổ sung";
+    }
+    function el(tag, cls, text) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function clearNode(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
+    function log(msg) { state.log.unshift(msg); state.log = state.log.slice(0, 10); }
+    function today() { const d = new Date(); return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear(); }
+
+    // ---------- ÂM THANH TỰ SINH (không dùng tệp mp3 nên chạy ngoại tuyến tuyệt đối) ----------
+    let actx = null;
+    function tone(freq, start, dur, type, vol) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!actx) actx = new Ctx();
+      if (actx.state === "suspended") { try { actx.resume(); } catch (e) { /* chưa có thao tác của người dùng */ } }
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, actx.currentTime + start);
+      g.gain.exponentialRampToValueAtTime(vol || 0.16, actx.currentTime + start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + start + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + start); o.stop(actx.currentTime + start + dur + 0.04);
+    }
+    function unlockAudio() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      try { if (!actx) actx = new Ctx(); if (actx.state === "suspended") actx.resume(); } catch (e) { /* bỏ qua */ }
+    }
+    function beep(kind) {
+      if (state.muted) return;
+      try {
+        if (kind === "open") tone(520, 0, 0.11, "triangle", 0.12);
+        else if (kind === "tick") tone(1500, 0, 0.06, "triangle", 0.1);
+        else if (kind === "lock") { tone(330, 0, 0.5, "sine", 0.14); tone(415, 0.02, 0.5, "sine", 0.12); tone(494, 0.04, 0.55, "sine", 0.1); }
+        else if (kind === "ok") { tone(660, 0, 0.13); tone(880, 0.12, 0.13); tone(1320, 0.24, 0.32); }
+        else if (kind === "bad") { tone(300, 0, 0.22, "sawtooth", 0.12); tone(190, 0.2, 0.34, "sawtooth", 0.12); }
+        else if (kind === "life") { tone(760, 0, 0.1, "triangle", 0.13); tone(1010, 0.1, 0.16, "triangle", 0.13); }
+        else if (kind === "fanfare") { tone(523, 0, 0.18); tone(659, 0.17, 0.18); tone(784, 0.34, 0.18); tone(1046, 0.51, 0.5); tone(1318, 0.55, 0.45, "triangle", 0.12); }
+      } catch (e) { /* trình duyệt chặn audio thì bỏ qua, không hỏng trận thi */ }
+    }
+
+    // ---------- ĐỒNG HỒ VÀNH KHĂN ----------
+    function tick() {
+      state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(2));
+      const whole = Math.ceil(state.timeLeft);
+      if (whole !== state.lastWhole) { state.lastWhole = whole; if (whole <= 5 && whole > 0) beep("tick"); }
+      renderRing();
+      if (state.timeLeft <= 0) { stopTimer(); timeUp(); }
+    }
+    function startTimer() {
+      stopTimer();
+      const s = secondsOf(state.level);
+      if (s === "free") { state.timeTotal = 0; state.timeLeft = 0; return; }
+      state.timeTotal = s; state.timeLeft = s; state.lastWhole = s;
+      state.timerId = setInterval(tick, 100);
+    }
+    function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+    function pauseTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+    function resumeTimer() {
+      if (state.phase === "question" && state.timeTotal > 0 && state.timeLeft > 0 &&
+          !$("vote-pop").classList.contains("show") && !$("comp-pop").classList.contains("show") && !state.timerId) {
+        state.timerId = setInterval(tick, 100);
+      }
+      renderRing();
+    }
+    function renderRing() {
+      const s = secondsOf(state.level), ring = $("ring"), fg = $("ring-fg");
+      if (state.phase === "intro" || state.phase === "final") { fg.style.strokeDashoffset = "0"; $("ring-num").textContent = "—"; ring.classList.remove("danger"); return; }
+      if (s === "free") { fg.style.strokeDashoffset = "0"; $("ring-num").textContent = "∞"; ring.classList.remove("danger"); return; }
+      const left = (state.phase === "question" || state.phase === "locked") ? state.timeLeft : s;
+      fg.style.strokeDashoffset = String(Math.round(157 * (1 - left / s)));
+      $("ring-num").textContent = String(Math.ceil(left));
+      ring.classList.toggle("danger", state.phase === "question" && left <= 5);
+    }
+
+    // ---------- BẬC THANG 16 MỐC ----------
+    function renderLadder() {
+      const box = $("lad-list");
+      clearNode(box);
+      for (let i = CFG.questions.length - 1; i >= 0; i--) {
+        const done = i < state.level || (i === state.level && state.phase === "reveal" && !state.failed) || (state.finished && i < state.correctCount);
+        const row = el("div", "lad-row");
+        if (isSafe(i)) row.classList.add("safe");
+        if (done) row.classList.add("pass");
+        if (i === state.level && state.phase !== "intro" && state.phase !== "final") row.classList.add("on");
+        row.appendChild(el("span", "ln", i + 1));
+        row.appendChild(el("span", "lm", money(CFG.levels[i])));
+        row.appendChild(el("span", "ls", isSafe(i) ? "★" : (done ? "✓" : (i === state.level ? "▶" : ""))));
+        row.title = "Mốc " + (i + 1) + " — " + money(CFG.levels[i]) + (isSafe(i) ? " — mốc chắc chắn thắng" : "");
+        box.appendChild(row);
+      }
+    }
+
+    // ---------- THẺ CÂU HỎI + 4 PHƯƠNG ÁN ----------
+    function levelBand(i) { return i <= 3 ? "nhận biết" : (i <= 9 ? "thông hiểu" : "vận dụng"); }
+    function currentPrize() {
+      if (state.phase === "intro") return 0;
+      if (state.phase === "reveal" || state.finished) return state.winnings;
+      return guarantee();
+    }
+    function renderStage() {
+      const q = Q();
+      $("q-tag").textContent = "Mốc " + (state.level + 1) + "/16 • " + money(CFG.levels[state.level]);
+      $("q-num").textContent = "Mức khó: " + levelBand(state.level) + " • đồng hồ: " + (secondsOf(state.level) === "free" ? "không giới hạn" : secondsOf(state.level) + "s");
+      $("q-safe").classList.toggle("hidden", !isSafe(state.level));
+      const hidden = state.phase === "intro";
+      $("q-text").textContent = hidden ? "Câu hỏi sẽ hiện khi chủ tọa bắt đầu (SPACE)" : q.q;
+      const list = $("options");
+      clearNode(list);
+      q.options.forEach((o, k) => {
+        const gone = state.removed.indexOf(k) >= 0;
+        const b = el("button", "opt");
+        b.appendChild(el("span", "opt-letter", LETTERS[k]));
+        b.appendChild(el("span", "opt-text", hidden ? "• • • • •" : o));
+        if (hidden) b.classList.add("locked", "dim");
+        if (gone) b.classList.add("gone");
+        if (state.phase === "locked") b.classList.add("locked");
+        if ((state.phase === "question" || state.phase === "locked") && state.picked === k) {
+          b.classList.add("picked");
+          b.appendChild(el("span", "opt-mark", state.phase === "locked" ? "ĐÃ CHỐT" : "đã chọn"));
+        }
+        if (state.phase === "reveal") {
+          b.classList.add("locked");
+          if (k === q.correct) { b.classList.add("correct"); b.appendChild(el("span", "opt-mark", "đáp án đúng")); }
+          else if (state.picked === k) { b.classList.add("wrong"); b.appendChild(el("span", "opt-mark", "người chơi chọn")); }
+          else if (!gone) b.classList.add("dim");
+        }
+        b.onclick = () => pick(k);
+        list.appendChild(b);
+      });
+      renderExplain(q);
+      $("level-chip").textContent = "Mốc " + (state.level + 1) + "/16";
+      $("prize-chip").textContent = money(currentPrize());
+      $("player-chip").textContent = "Người chơi: " + state.contestant + " (lượt " + state.playerNo + ")";
+      renderLifeButtons();
+      renderRing();
+      renderBanner();
+      renderTicker();
+    }
+    function renderExplain(q) {
+      const exp = $("explain");
+      exp.className = "explain";
+      clearNode(exp);
+      if (state.phase === "reveal") {
+        const ok = !state.failed;
+        exp.appendChild(el("b", null, (ok ? "CHÍNH XÁC — " : (state.outcome.indexOf("HẾT") === 0 ? "HẾT GIỜ — " : "CHƯA ĐÚNG — ")) + "Kiến thức chuẩn: "));
+        exp.appendChild(document.createTextNode(q.explain));
+        exp.appendChild(el("div", null, srcOf(q) + " • " + (ok ? "Nhận " + money(state.winnings) : "Về mốc chắc chắn thắng: " + money(state.winnings))));
+        if (q.safety) exp.appendChild(el("div", null, String(q.safety)));
+        exp.classList.add("show", ok ? "ok" : "bad");
+      } else if (state.lifelines.comp && state.phase !== "intro") {
+        exp.appendChild(el("b", null, "Gợi ý của máy tính: "));
+        exp.appendChild(document.createTextNode(q.hint || "Xác định đại lượng cần tìm rồi chọn công thức phù hợp."));
+        exp.appendChild(el("div", null, "Máy tính không chỉ đáp án — người chơi vẫn tự quyết định."));
+        exp.classList.add("show");
+      }
+    }
+    function renderLifeButtons() {
+      const can = state.phase === "question" || state.phase === "locked";
+      [["life-fifty", state.lifelines.fifty], ["life-vote", state.lifelines.vote], ["life-comp", state.lifelines.comp]]
+        .forEach(([id, used]) => { $(id).disabled = used || !can; });
+      $("ctl-start").disabled = state.phase !== "intro";
+      $("ctl-lock").disabled = state.phase !== "question";
+      $("ctl-next").disabled = state.phase !== "reveal";
+      $("ctl-quit").disabled = !can;
+    }
+    function renderBanner() {
+      const b = $("banner");
+      b.className = "banner";
+      clearNode(b);
+      if (state.phase === "intro") b.appendChild(el("span", null, "CHỜ CHỦ TỌA BẮT ĐẦU — NHẤN SPACE"));
+      else if (state.phase === "question") {
+        b.classList.add("gold");
+        b.appendChild(el("span", null, state.picked >= 0 ? "ĐÃ CHỌN " + LETTERS[state.picked] + " — NHẤN ENTER ĐỂ CHỐT" : state.contestant + " ĐANG SUY NGHĨ — CHỌN 1–4"));
+      } else if (state.phase === "locked") {
+        b.classList.add("gold");
+        b.appendChild(el("span", null, "ĐÃ CHỐT " + (state.picked >= 0 ? LETTERS[state.picked] : "—") + " — HỒI HỘP… ENTER ĐỂ MỞ ĐÁP ÁN"));
+      } else if (state.phase === "reveal") {
+        b.classList.add(state.failed ? "bad" : "good");
+        b.appendChild(el("span", null, state.outcome));
+      } else if (state.phase === "break") {
+        b.classList.add("gold");
+        b.appendChild(el("span", null, state.breakReason));
+      } else {
+        b.classList.add("gold");
+        b.appendChild(el("span", null, "TRẬN THI KẾT THÚC — " + state.contestant + " đạt " + money(state.winnings)));
+      }
+    }
+    function renderTicker() {
+      let tip;
+      if (state.view !== "play") tip = "Đang xem bảng đáp án dành cho giáo viên — Sân thi ở tab bên cạnh";
+      else if (state.phase === "intro") tip = "Nhấn SPACE để mời " + state.contestant + " ngồi ghế nóng";
+      else if (state.phase === "question") tip = "Chọn 1–4 (hoặc chạm) • ENTER chốt • 5 dùng 50–50 • C hỏi ý kiến lớp • G máy tính • Q bỏ cuộc";
+      else if (state.phase === "locked") tip = "Các bạn dưới lớp im lặng hồi hộp — ENTER mở đáp án";
+      else if (state.phase === "reveal") tip = "Đọc lời giải chuẩn sách giáo khoa • N sang mốc tiếp theo";
+      else if (state.phase === "break") tip = "Trận thi đang tạm dừng — chọn nút trên màn hình";
+      else tip = "SPACE để chơi lại từ đầu • P để in phiếu";
+      $("ticker-bar").textContent = tip + "   |   H chủ tọa • K chứng nhận • P in phiếu • M im lặng • F toàn màn hình • ? trợ giúp";
+    }
+
+    // ---------- BẢNG ĐÁP ÁN GIÁO VIÊN ----------
+    function renderKey() {
+      const box = $("answer-list");
+      clearNode(box);
+      CFG.questions.forEach((q, i) => {
+        const item = el("div", "ans-item");
+        if (i === state.level && state.phase !== "intro") item.style.borderColor = "var(--gold)";
+        item.appendChild(el("div", "ans-q", (i + 1) + ". " + q.q + " [" + money(CFG.levels[i]) + (isSafe(i) ? ", mốc ★" : "") + "]"));
+        const opts = el("div", "ans-opts");
+        q.options.forEach((o, k) => {
+          const line = el("div", null, LETTERS[k] + ". " + o);
+          if (k === q.correct) line.classList.add("key");
+          opts.appendChild(line);
+        });
+        item.appendChild(opts);
+        item.appendChild(el("div", "ans-ex", "Đáp án " + LETTERS[q.correct] + " — " + q.explain + " — Gợi ý máy tính: " + (q.hint || "—") + " — " + srcOf(q)));
+        box.appendChild(item);
+      });
+      $("key-foot").textContent = CFG.sourceNote + " — Nhấn P để in phiếu A4 (tắt đáp án trong bảng chủ tọa trước khi phát cho học sinh).";
+    }
+    // ---------- LỚP PHỦ: INTRO / TẠM DỪNG / CHỨNG NHẬN ----------
+    function setOvHead(kicker, title, sub) { $("ov-kicker").textContent = kicker; $("ov-title").textContent = title; $("ov-sub").textContent = sub; }
+    function addRule(k, v) { const r = el("div"); r.append(el("b", null, k), el("span", null, v)); $("ov-rules").appendChild(r); }
+    function addAction(label, cls, fn) { const b = el("button", cls, label); b.onclick = fn; $("ov-actions").appendChild(b); }
+    const wonTop = () => state.correctCount >= CFG.questions.length;
+    function buildCert() {
+      const box = $("ov-cert");
+      clearNode(box);
+      box.appendChild(el("div", "ct", "CHỨNG NHẬN LƯỢT CHƠI — " + CFG.subject));
+      box.appendChild(el("div", "cname", state.contestant));
+      box.appendChild(el("div", "cln", "Đã chinh phục " + state.correctCount + "/" + CFG.questions.length + " mốc — " + CFG.topic));
+      const grid = el("div", "ov-grid");
+      [["Mốc thưởng đạt", money(state.winnings)], ["Câu trả lời đúng", state.correctCount + " câu"],
+       ["Trợ giúp đã dùng", usedLives() + "/3"], ["Ngày chơi", today()]].forEach(([lb, vl], i) => {
+        const p = el("div", i === 0 ? "pod first" : "pod");
+        p.append(el("div", "lb", lb), el("div", "vl", vl));
+        grid.appendChild(p);
+      });
+      box.appendChild(grid);
+      box.appendChild(el("div", "cln", "Tiền thưởng chỉ là động viên tinh thần, không phải giải thưởng thật. Mã người chơi là ẩn danh theo Luật 91/2025/QH15 — giáo viên là người xác nhận cuối cùng."));
+      const foot = el("div", "cfoot");
+      foot.append(el("span", null, "Chủ tọa / Giáo viên: ____________________"), el("span", null, "Ngày " + today() + " • " + CFG.subject));
+      box.appendChild(foot);
+    }
+    function renderOverlay() {
+      const ov = $("overlay");
+      clearNode($("ov-rules")); clearNode($("ov-grid")); clearNode($("ov-cert")); clearNode($("ov-actions"));
+      $("ov-cert").classList.add("hidden");
+      if (state.view !== "play") { ov.classList.remove("show"); return; }
+      if (state.certPeek) {
+        setOvHead("XEM TRƯỚC", "Chứng nhận lượt chơi", "Chủ tọa mở xem trước; in phiếu để lưu hồ sơ chuyên môn.");
+        buildCert(); $("ov-cert").classList.remove("hidden");
+        addAction("Đóng (ESC)", "btn", () => { state.certPeek = false; renderAll(); });
+        addAction("In phiếu (P)", "btn ghost", doPrint);
+      } else if (state.phase === "intro") {
+        setOvHead("GHẾ NÓNG", CFG.title, CFG.topic);
+        addRule("Người chơi", state.contestant + " — mã ẩn danh, không dùng tên thật");
+        addRule("Bậc thang", CFG.questions.length + " mốc, cao nhất " + money(CFG.levels[LAST()]));
+        addRule("Mốc chắc chắn thắng", (CFG.safeLevels || []).map((lv) => "mốc " + lv + " = " + money(CFG.levels[lv - 1])).join(" • "));
+        addRule("Thời gian", "Mốc 1–4: " + secondsOf(0) + "s • mốc 5–10: " + secondsOf(4) + "s • mốc 11–16: " + secondsOf(LAST()));
+        addRule("3 trợ giúp", "50 – 50 • Hỏi ý kiến lớp • Trợ giúp máy tính (mỗi trợ giúp dùng 1 lần)");
+        addRule("Tiền thưởng", "Chỉ là động viên tinh thần trong lớp học, KHÔNG phải giải thưởng thật.");
+        addRule("Cả lớp cùng chơi", "Các bạn dưới lớp im lặng khi người chơi chốt; cùng giơ tay bỏ phiếu khi dùng Hỏi ý kiến lớp.");
+        addRule("Phím cần nhớ", "SPACE bắt đầu • 1–4 chọn • ENTER chốt • N câu tiếp • H chủ tọa • ? trợ giúp");
+        addAction("Mời " + state.contestant + " ngồi ghế nóng (SPACE)", "btn gold", start);
+        addAction("Trợ giúp phím (?)", "btn ghost", () => toggleHelp(true));
+        addAction("In phiếu dự phòng (P)", "btn ghost", doPrint);
+      } else if (state.phase === "break") {
+        setOvHead("TẠM DỪNG", state.breakTitle, state.breakReason);
+        addRule("Đang ở mốc", (state.level + 1) + " — " + money(CFG.levels[state.level]));
+        addRule("Đang giữ", money(state.winnings) + " (mốc chắc chắn thắng gần nhất)");
+        addRule("Số câu đúng", state.correctCount + " câu • trợ giúp đã dùng " + usedLives() + "/3");
+        if (state.breakResume) addAction("Về ghế nóng (SPACE)", "btn gold", resumeBreak);
+        addAction("Đổi người chơi", "btn", () => swapPlayer("Đổi người chơi"));
+        addAction("Dừng hẳn — xem chứng nhận", "btn ghost", showFinal);
+        addAction("In phiếu (P)", "btn ghost", doPrint);
+      } else if (state.phase === "final") {
+        setOvHead("CHỨNG NHẬN", wonTop() ? "CHÚC MỪNG " + state.contestant + " ĐẠT MỐC CAO NHẤT!" : "LƯỢT CHƠI KẾT THÚC",
+          wonTop() ? "Bạn đã đi hết 16 mốc của bậc thang thưởng." : "Bạn dừng ở mốc " + (state.correctCount + 1) + " — cả lớp cùng đọc lại lời giải chuẩn sách giáo khoa.");
+        buildCert(); $("ov-cert").classList.remove("hidden");
+        addAction("Chơi lại từ đầu (SPACE)", "btn gold", resetAll);
+        addAction("In phiếu (P)", "btn ghost", doPrint);
+        addAction("Đóng", "btn ghost", () => ov.classList.remove("show"));
+      } else { ov.classList.remove("show"); return; }
+      ov.classList.add("show");
+    }
+
+    // ---------- LUỒNG TRẬN THI ----------
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._h);
+      t._h = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+    function resetQuestionFlags() { state.picked = -1; state.removed = []; state.votes = [0, 0, 0, 0]; state.majority = -1; }
+    function start() {
+      if (state.phase !== "intro") { toast("Trận thi đang chạy rồi"); return; }
+      unlockAudio();
+      state.startedAt = today();
+      log("Mở trận — người chơi " + state.contestant);
+      openQuestion();
+    }
+    function openQuestion() { state.phase = "question"; resetQuestionFlags(); startTimer(); beep("open"); renderAll(); }
+    function pick(k) {
+      if (state.phase !== "question") { toast(state.phase === "intro" ? "Nhấn SPACE để bắt đầu" : "Câu này đã chốt rồi"); return; }
+      const q = Q();
+      if (k < 0 || k >= q.options.length) return;
+      if (state.removed.indexOf(k) >= 0) { toast("Phương án " + LETTERS[k] + " đã bị 50 – 50 loại bỏ"); return; }
+      state.picked = k;
+      renderAll();
+    }
+    function lock() {
+      if (state.phase !== "question") { toast("Chỉ chốt được khi câu hỏi đang mở"); return; }
+      if (state.picked < 0) { toast("Chọn phương án trước đã (phím 1–4)"); return; }
+      stopTimer();
+      state.phase = "locked";
+      beep("lock");
+      log("Chốt " + LETTERS[state.picked] + " ở mốc " + (state.level + 1));
+      renderAll();
+    }
+    function reveal() {
+      if (state.phase !== "locked" && state.phase !== "question") { toast("Chưa tới lúc mở đáp án"); return; }
+      stopTimer();
+      const q = Q(), ok = state.picked === q.correct;
+      state.failed = !ok;
+      if (ok) {
+        state.correctCount++;
+        state.askedThisPlayer++;
+        state.winnings = CFG.levels[state.level];
+        state.outcome = "CHÍNH XÁC — " + state.contestant + " nhận " + money(state.winnings);
+        beep(state.level === LAST() ? "fanfare" : "ok");
+      } else {
+        state.winnings = guarantee();
+        state.outcome = (state.picked < 0 ? "HẾT GIỜ" : "CHƯA ĐÚNG") + " — về mốc chắc chắn thắng " + money(state.winnings);
+        beep("bad");
+      }
+      state.phase = "reveal";
+      log("Mốc " + (state.level + 1) + ": " + (ok ? "đúng " + LETTERS[q.correct] : "sai (chốt " + (state.picked < 0 ? "—" : LETTERS[state.picked]) + ")"));
+      renderAll();
+    }
+    function timeUp() { if (state.phase !== "question") return; toast("Hết giờ! Mở đáp án bằng ENTER"); state.picked = -1; reveal(); }
+    function nextQuestion() {
+      if (state.phase !== "reveal") { toast("Hãy chốt và mở đáp án trước (ENTER)"); return; }
+      if (state.failed || state.level >= LAST()) { showFinal(); return; }
+      state.level++;
+      resetQuestionFlags();
+      openQuestion();
+      if (state.swapMode && state.askedThisPlayer >= state.perPlayer) swapPlayer("Đủ " + state.perPlayer + " câu — đổi người");
+    }
+    function skipQuestion() {
+      if (state.phase === "intro" || state.phase === "final") { toast("Không bỏ qua được lúc này"); return; }
+      stopTimer();
+      if (state.level >= LAST()) { showFinal(); return; }
+      state.level++;
+      resetQuestionFlags();
+      log("Chủ tọa bỏ qua mốc " + state.level + " (không trừ điểm)");
+      openQuestion();
+    }
+    function quit() {
+      if (state.phase !== "question" && state.phase !== "locked") { toast("Chỉ bỏ cuộc khi đang làm câu hỏi"); return; }
+      stopTimer();
+      state.winnings = guarantee();
+      state.breakTitle = "Bỏ cuộc ở mốc " + (state.level + 1);
+      state.breakReason = state.contestant + " chủ động dừng và mang về mốc chắc chắn thắng " + money(state.winnings) + " — vẫn có thể về ghế nóng nếu cả lớp đề nghị chơi tiếp.";
+      state.breakResume = true;
+      state.phase = "break";
+      log("Bỏ cuộc ở mốc " + (state.level + 1) + " — giữ " + money(state.winnings));
+      renderAll();
+    }
+    function resumeBreak() {
+      if (state.phase !== "break") { toast("Không có gì để tiếp tục"); return; }
+      state.breakReason = "";
+      state.failed = false;
+      openQuestion();
+    }
+    function swapPlayer(reason) {
+      stopTimer();
+      state.playerNo++;
+      if (/^HS\d+$/.test(state.contestant)) state.contestant = "HS" + ("0" + state.playerNo).slice(-2);
+      state.askedThisPlayer = 0;
+      state.winnings = guarantee();
+      state.breakTitle = "Đổi người chơi";
+      state.breakReason = (reason || "Thay người") + " — mời " + state.contestant + " ngồi ghế nóng. Bậc thang và trợ giúp đã dùng được giữ nguyên, đồng hồ quay lại từ đầu.";
+      state.breakResume = true;
+      state.phase = "break";
+      log("Đổi người chơi → " + state.contestant);
+      renderAll();
+    }
+    function showFinal() {
+      if (state.phase === "final") { renderAll(); return; }
+      stopTimer();
+      state.winnings = wonTop() ? CFG.levels[LAST()] : guarantee();
+      state.finished = true;
+      state.phase = "final";
+      beep(wonTop() ? "fanfare" : "ok");
+      log("Kết thúc lượt " + state.contestant + ": " + state.correctCount + " câu đúng, " + money(state.winnings));
+      renderAll();
+    }
+    function showCert() {
+      state.certPeek = !state.certPeek;
+      if (state.certPeek && state.phase === "intro") { state.certPeek = false; toast("Chưa chơi câu nào — nhấn SPACE để bắt đầu"); }
+      renderAll();
+    }
+    function jumpTo(i) {
+      const lv = Math.min(Math.max(0, Math.round(Number(i) || 0)), LAST());
+      stopTimer();
+      state.level = lv;
+      state.correctCount = lv;
+      state.failed = false;
+      state.finished = false;
+      resetQuestionFlags();
+      log("Chủ tọa nhảy tới mốc " + (lv + 1));
+      openQuestion();
+    }
+    function resetAll() {
+      stopTimer();
+      state.view = "play";
+      state.phase = "intro"; state.level = 0; state.finished = false; state.failed = false; state.certPeek = false;
+      resetQuestionFlags();
+      state.lifelines = { fifty: false, vote: false, comp: false };
+      state.correctCount = 0; state.winnings = 0; state.playerNo = 1; state.askedThisPlayer = 0; state.breakReason = "";
+      state.log = ["Đặt lại trận thi"];
+      state.contestant = String(CFG.contestant || "HS01").toUpperCase();
+      closePops();
+      setView("play");
+    }
+
+    // ---------- 3 TRỢ GIÚP (mỗi trợ giúp dùng 1 lần) ----------
+    function useFifty() {
+      if (state.phase !== "question" && state.phase !== "locked") { toast("Chỉ dùng 50 – 50 khi đang làm câu hỏi"); return; }
+      if (state.lifelines.fifty) { toast("50 – 50 đã dùng rồi — mỗi trợ giúp chỉ 1 lần"); return; }
+      const q = Q();
+      const wrong = q.options.map((o, i) => i).filter((i) => i !== q.correct);
+      for (let i = wrong.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = wrong[i]; wrong[i] = wrong[j]; wrong[j] = t; }
+      state.removed = wrong.slice(0, 2);
+      if (state.removed.indexOf(state.picked) >= 0) state.picked = -1;
+      state.lifelines.fifty = true;
+      beep("life");
+      log("50 – 50: loại " + state.removed.map((i) => LETTERS[i]).join(" và "));
+      renderAll();
+      toast("50 – 50: đã loại " + state.removed.map((i) => LETTERS[i]).join(" và "));
+    }
+    function renderVoteRows(build) {
+      const box = $("vote-rows"), total = state.votes.reduce((a, b) => a + (Number(b) || 0), 0);
+      const maxv = Math.max(1, ...state.votes.map((v) => Number(v) || 0));
+      if (build && box.dataset.built !== "1") {
+        Q().options.forEach((o, k) => {
+          const row = el("div", "vote-row");
+          row.appendChild(el("span", "vl", LETTERS[k]));
+          const inp = document.createElement("input");
+          inp.type = "number"; inp.min = "0"; inp.max = "99"; inp.value = "0";
+          inp.oninput = () => { const arr = []; Array.prototype.forEach.call(box.querySelectorAll("input"), (x) => arr.push(Number(x.value) || 0)); applyVotes(arr); };
+          const bar = el("div", "vote-bar"), fill = el("i");
+          bar.appendChild(fill);
+          row.append(inp, bar, el("span", "vote-pct", "0"));
+          row._inp = inp; row._fill = fill; row._pct = row.lastChild;
+          box.appendChild(row);
+        });
+        box.dataset.built = "1";
+      }
+      Array.prototype.forEach.call(box.children, (row, k) => {
+        if (!row._fill) return;
+        const v = Number(state.votes[k]) || 0;
+        if (document.activeElement !== row._inp) row._inp.value = String(v);
+        row._fill.style.width = ((v / maxv) * 100).toFixed(1) + "%";
+        row._fill.style.background = (k === state.majority && v > 0) ? "linear-gradient(90deg,var(--gold),#f59e0b)" : "linear-gradient(90deg,var(--accent),#a78bfa)";
+        row._pct.textContent = v + (total ? " (" + Math.round((v / total) * 100) + "%)" : "");
+      });
+      const sum = $("vote-sum");
+      clearNode(sum);
+      if (state.majority >= 0 && state.votes[state.majority] > 0) {
+        sum.append(el("b", null, "Đa số chọn " + LETTERS[state.majority]),
+          document.createTextNode(" — " + state.votes[state.majority] + "/" + total + " tay giơ. Các bạn chỉ góp ý, người chơi " + state.contestant + " vẫn tự quyết định."));
+      } else {
+        sum.appendChild(document.createTextNode("Chủ tọa đếm tay giơ của cả lớp cho từng phương án A, B, C, D rồi nhập vào ô bên cạnh — chỉ ghi số lượng, không ghi tên bạn nào."));
+      }
+    }
+    function applyVotes(arr) {
+      state.votes = [0, 1, 2, 3].map((i) => Math.max(0, Math.min(99, Math.round(Number(arr[i]) || 0))));
+      const top = Math.max(...state.votes);
+      state.majority = top > 0 ? state.votes.indexOf(top) : -1;
+      renderVoteRows(false);
+      return state.votes.slice();
+    }
+    function openVote() {
+      if (state.phase !== "question" && state.phase !== "locked") { toast("Chỉ hỏi ý kiến lớp khi đang làm câu hỏi"); return; }
+      if (state.lifelines.vote) { toast("Hỏi ý kiến lớp đã dùng rồi"); return; }
+      state.lifelines.vote = true;
+      unlockAudio();
+      beep("life");
+      pauseTimer();
+      renderVoteRows(true);
+      $("vote-pop").classList.add("show");
+      log("Dùng Hỏi ý kiến lớp ở mốc " + (state.level + 1));
+      renderAll();
+    }
+    function setClassVote(a, b, c, d) {
+      const arr = Array.isArray(a) ? a : [a, b, c, d];
+      if (state.phase !== "question" && state.phase !== "locked") { toast("Chỉ bỏ phiếu khi đang làm câu hỏi"); return state.votes.slice(); }
+      if (!state.lifelines.vote) {
+        state.lifelines.vote = true;
+        pauseTimer();
+        $("vote-pop").classList.add("show");
+        log("Dùng Hỏi ý kiến lớp ở mốc " + (state.level + 1));
+      }
+      const r = applyVotes(arr);
+      renderVoteRows(true);
+      renderAll();
+      return r;
+    }
+    function useComputer() {
+      if (state.phase !== "question" && state.phase !== "locked") { toast("Chỉ dùng trợ giúp máy tính khi đang làm câu hỏi"); return; }
+      if (state.lifelines.comp) { toast("Trợ giúp máy tính đã dùng rồi"); return; }
+      state.lifelines.comp = true;
+      unlockAudio();
+      beep("life");
+      pauseTimer();
+      const box = $("comp-hint");
+      clearNode(box);
+      box.append(el("b", null, "Gợi ý: "), document.createTextNode(Q().hint || "Xác định đại lượng cần tìm rồi chọn công thức phù hợp."));
+      $("comp-pop").classList.add("show");
+      log("Dùng Trợ giúp máy tính ở mốc " + (state.level + 1));
+      renderAll();
+    }
+    function closePops() {
+      $("vote-pop").classList.remove("show");
+      $("comp-pop").classList.remove("show");
+      if (state.phase === "question") resumeTimer();
+    }
+
+    // ---------- MÀN HÌNH & TIỆN ÍCH ----------
+    function setView(v) {
+      state.view = v === "key" ? "key" : "play";
+      ["play", "key"].forEach((x) => {
+        $("view-" + x).classList.toggle("hidden", x !== state.view);
+        $("nav-" + x).classList.toggle("on", x === state.view);
+      });
+      renderAll();
+    }
+    function toggleHelp(on) {
+      const h = $("help-modal"), show = on === undefined ? !h.classList.contains("show") : on;
+      h.classList.toggle("show", show);
+      return show;
+    }
+    function toggleHost(on) {
+      const p = $("host-panel"), show = on === undefined ? !p.classList.contains("show") : on;
+      p.classList.toggle("show", show);
+      $("btn-host").classList.toggle("on", show);
+      if (show) renderHost();
+      return show;
+    }
+    function toggleSound() {
+      state.muted = !state.muted;
+      $("btn-sound").textContent = state.muted ? "🔇" : "🔊";
+      $("btn-sound").classList.toggle("muted", state.muted);
+      toast(state.muted ? "Đã tắt tiếng chuông" : "Đã bật tiếng chuông");
+    }
+    function goFullscreen() {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen();
+      } catch (e) { toast("Trình duyệt không cho toàn màn hình — dùng F11"); }
+    }
+    function doPrint() { buildPrintSheet(); window.print(); }
+    // ---------- BẢNG CHỦ TỌA ----------
+    function setContestant(v) {
+      state.contestant = String(v || "").trim().toUpperCase().replace(/\s+/g, "") || "HS01";
+      log("Mã người chơi: " + state.contestant);
+      renderAll();
+    }
+    function applyBand(from, to, val) {
+      for (let i = from; i <= to && i <= LAST(); i++) CFG.seconds[i] = val;
+      if (state.phase === "question" || state.phase === "locked") startTimer();
+      renderStage();
+    }
+    function markOral(ok) {
+      if (state.phase !== "question" && state.phase !== "locked") { toast("Chỉ ghi nhận khi đang làm câu hỏi"); return; }
+      const q = Q();
+      state.picked = ok ? q.correct : (q.correct + 1) % q.options.length;
+      stopTimer();
+      state.phase = "locked";
+      log("Chủ tọa ghi nhận trả lời miệng: " + (ok ? "ĐÚNG" : "SAI"));
+      reveal();
+    }
+    function setAnswerKey(on) { state.answerKey = on; buildPrintSheet(); renderHost(); }
+    function renderHost() {
+      const inp = $("hp-code");
+      if (document.activeElement !== inp) inp.value = state.contestant;
+      $("hp-swap-on").textContent = "Chế đổi người: " + (state.swapMode ? "BẬT (" + state.perPlayer + " câu/bạn)" : "TẮT");
+      if (document.activeElement !== $("hp-b1")) $("hp-b1").value = String(CFG.seconds[0]);
+      if (document.activeElement !== $("hp-b2")) $("hp-b2").value = String(CFG.seconds[4]);
+      if (document.activeElement !== $("hp-b3")) $("hp-b3").value = String(CFG.seconds[LAST()]);
+      const rds = $("hp-levels");
+      if (!rds.dataset.built) {
+        CFG.questions.forEach((q, i) => {
+          const b = el("button", "hp-mini", String(i + 1));
+          b.title = money(CFG.levels[i]) + (isSafe(i) ? " — mốc chắc chắn thắng" : "");
+          b.onclick = () => jumpTo(i);
+          rds.appendChild(b);
+        });
+        rds.dataset.built = "1";
+      }
+      Array.prototype.forEach.call(rds.children, (b, i) => {
+        b.style.background = i === state.level ? "var(--accent)" : "#132340";
+        b.style.color = i === state.level ? "#04121f" : "#e2e8f0";
+      });
+      $("hp-print-key").textContent = state.answerKey ? "Đang BẬT — phiếu in kèm đáp án" : "Đang TẮT — phiếu in sạch, phát cho học sinh được";
+      const lg = $("hp-log");
+      clearNode(lg);
+      (state.log.length ? state.log : ["Chưa có thao tác nào"]).forEach((s) => lg.appendChild(el("li", null, s)));
+    }
+
+    // ---------- PHIẾU IN DỰ PHÒNG (A4 dựng đứng) ----------
+    function buildPrintSheet() {
+      const s = $("print-sheet");
+      clearNode(s);
+      s.appendChild(el("div", "pr-title", CFG.title));
+      s.appendChild(el("div", "pr-sub", CFG.topic + " — Phiếu in dự phòng khi mất điện / mất mạng"));
+      s.appendChild(el("div", "pr-line"));
+      s.appendChild(el("div", "pr-meta", "Lớp: ………………………   Ngày: …………………   Chủ tọa: ………………………   Chỉ dùng mã ẩn danh HS01, HS02… — không ghi họ tên học sinh (Luật 91/2025/QH15)."));
+      s.appendChild(el("div", "pr-sec", "A. Đề — 16 mốc thưởng (★ là mốc chắc chắn thắng)"));
+      CFG.questions.forEach((q, i) => {
+        const item = el("div", "pr-q");
+        const tag = money(CFG.levels[i]) + (isSafe(i) ? " • ★ mốc chắc thắng" : "") + " • " + (secondsOf(i) === "free" ? "không giới hạn thời gian" : secondsOf(i) + " giây");
+        item.appendChild(el("div", "pr-qt", (i + 1) + ". (" + tag + ") " + q.q));
+        const ol = el("div", "pr-opts");
+        q.options.forEach((o, k) => ol.appendChild(el("div", null, LETTERS[k] + ". " + o)));
+        item.appendChild(ol);
+        if (state.answerKey) item.appendChild(el("div", "pr-ans", "Đáp án " + LETTERS[q.correct] + " — " + q.explain + " — Gợi ý: " + (q.hint || "—") + " — " + srcOf(q)));
+        s.appendChild(item);
+      });
+      s.appendChild(el("div", "pr-sec", "B. Bảng ghi kết quả từng lượt chơi"));
+      const tbl = el("table", "pr-tbl"), head = el("tr");
+      ["Mã người chơi", "Dừng ở mốc", "Số câu đúng", "Trợ giúp đã dùng", "Tiền giữ lại (đ)", "Nhận xét của giáo viên"].forEach((h) => head.appendChild(el("th", null, h)));
+      tbl.appendChild(head);
+      for (let n = 1; n <= 12; n++) {
+        const tr = el("tr");
+        tr.appendChild(el("td", "code", "HS" + ("0" + n).slice(-2)));
+        ["………", "………", "50–50 / Hỏi lớp / Máy tính", "………", "…………………………"].forEach((c) => tr.appendChild(el("td", null, c)));
+        tbl.appendChild(tr);
+      }
+      s.appendChild(tbl);
+      s.appendChild(el("div", "pr-note", "Cách dùng: tắt đáp án trong bảng chủ tọa (phím H) rồi in để phát cho học sinh làm phiếu kiểm tra 10 phút — mỗi câu tương ứng một mốc thưởng."));
+      s.appendChild(el("div", "pr-foot", CFG.sourceNote + " — Phiếu " + (state.answerKey ? "CÓ đáp án, chỉ giáo viên giữ." : "KHÔNG đáp án, phát cho học sinh được.")));
+    }
+
+    // ---------- PHÍM TẮT (bỏ qua ô nhập và tổ hợp phím điều khiển) ----------
+    function onKey(e) {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA") { if (e.key === "Escape") e.target.blur(); return; }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (e.code === "Space") {
+        e.preventDefault();
+        toggleHelp(false);
+        if (state.view !== "play") return setView("play");
+        if (state.certPeek) { state.certPeek = false; return renderAll(); }
+        if (state.phase === "intro") start();
+        else if (state.phase === "break") resumeBreak();
+        else if (state.phase === "reveal") nextQuestion();
+        else if (state.phase === "final") resetAll();
+        else toast("Câu hỏi đang mở — chọn 1–4 rồi ENTER");
+        return;
+      }
+      if (k === "enter") {
+        e.preventDefault();
+        if (state.phase === "question") { if (state.picked < 0) toast("Chọn phương án trước (phím 1–4)"); else lock(); }
+        else if (state.phase === "locked") reveal();
+        else if (state.phase === "reveal") nextQuestion();
+        else if (state.phase === "intro") start();
+        return;
+      }
+      if (k === "escape") {
+        if ($("vote-pop").classList.contains("show") || $("comp-pop").classList.contains("show")) { closePops(); return renderAll(); }
+        if ($("help-modal").classList.contains("show")) return toggleHelp(false);
+        if (state.certPeek) { state.certPeek = false; return renderAll(); }
+        if ($("host-panel").classList.contains("show")) return toggleHost(false);
+        if ($("overlay").classList.contains("show") && state.phase !== "intro" && state.phase !== "final") $("overlay").classList.remove("show");
+        return;
+      }
+      if (k === "?" || k === "/") return toggleHelp();
+      if (/^[1-4]$/.test(k)) return pick(parseInt(k, 10) - 1);
+      if (k === "5") return useFifty();
+      if ("abd".indexOf(k) >= 0) return pick([0, 1, 3]["abd".indexOf(k)]);
+      if (k === "c") return openVote();
+      if (k === "g") return useComputer();
+      if (k === "q") return quit();
+      if (k === "n") return nextQuestion();
+      if (k === "h") return toggleHost();
+      if (k === "k") return showCert();
+      if (k === "p") return doPrint();
+      if (k === "m") return toggleSound();
+      if (k === "f") return goFullscreen();
+    }
+
+    // ---------- GẮN NÚT ----------
+    $("nav-play").onclick = () => setView("play");
+    $("nav-key").onclick = () => setView("key");
+    $("btn-print").onclick = doPrint;
+    $("btn-sound").onclick = toggleSound;
+    $("btn-full").onclick = goFullscreen;
+    $("btn-help").onclick = () => toggleHelp();
+    $("btn-host").onclick = () => toggleHost();
+    $("help-close").onclick = () => toggleHelp(false);
+    $("hp-close").onclick = () => toggleHost(false);
+    $("ctl-start").onclick = start;
+    $("ctl-lock").onclick = () => (state.phase === "question" ? lock() : state.phase === "locked" ? reveal() : toast("Chưa tới lúc chốt đáp án"));
+    $("ctl-next").onclick = nextQuestion;
+    $("ctl-quit").onclick = quit;
+    $("life-fifty").onclick = useFifty;
+    $("life-vote").onclick = openVote;
+    $("life-comp").onclick = useComputer;
+    $("vote-close").onclick = () => { closePops(); renderAll(); };
+    $("comp-close").onclick = () => { closePops(); renderAll(); };
+    $("vote-zero").onclick = () => { applyVotes([0, 0, 0, 0]); };
+    $("hp-code").onchange = (e) => setContestant(e.target.value);
+    $("hp-swap").onclick = () => swapPlayer("Đổi người chơi");
+    $("hp-next4").onclick = () => swapPlayer("Hết " + state.perPlayer + " câu — đổi người");
+    $("hp-swap-on").onclick = () => { state.swapMode = !state.swapMode; log("Chế đổi người chơi: " + (state.swapMode ? "BẬT" : "TẮT")); renderHost(); };
+    $("hp-force").onclick = reveal;
+    $("hp-mark-ok").onclick = () => markOral(true);
+    $("hp-mark-bad").onclick = () => markOral(false);
+    $("hp-skip").onclick = skipQuestion;
+    $("hp-reset-life").onclick = () => { state.lifelines = { fifty: false, vote: false, comp: false }; state.removed = []; log("Hồi phục 3 trợ giúp"); renderAll(); };
+    $("hp-print-key").onclick = () => { setAnswerKey(!state.answerKey); toggleHost(true); };
+    $("hp-print-now").onclick = doPrint;
+    $("hp-b1").onchange = (e) => applyBand(0, 3, Math.min(180, Math.max(5, Math.round(Number(e.target.value) || 30))));
+    $("hp-b2").onchange = (e) => applyBand(4, 9, Math.min(180, Math.max(5, Math.round(Number(e.target.value) || 45))));
+    $("hp-b3").onchange = (e) => {
+      const v = String(e.target.value || "").trim().toLowerCase(), n = Math.round(Number(v));
+      applyBand(10, LAST(), (v === "free" || !isFinite(n) || n <= 0) ? "free" : Math.min(180, n));
+      e.target.value = String(CFG.seconds[LAST()]);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", unlockAudio, { capture: true });
+    window.addEventListener("beforeprint", buildPrintSheet);
+
+    // ---------- KHỞI ĐỘNG ----------
+    function renderAll() {
+      if (state.view === "play") { renderStage(); renderLadder(); renderOverlay(); }
+      else renderKey();
+      if ($("host-panel").classList.contains("show")) renderHost();
+    }
+    $("brand-title").textContent = CFG.title;
+    $("brand-sub").textContent = CFG.topic + " • " + CFG.subject + " • 16 mốc • 3 trợ giúp • 1 người chơi trên ghế nóng";
+    buildPrintSheet();
+    renderAll();
+
+    // Cổng can thiệp khi kiểm thử / khi Thư ký số nối tự động hoá
+    window.DEMO = {
+      CFG, state, $, start, openQuestion, pick, lock, reveal, timeUp, nextQuestion, quit, useFifty,
+      openVote, setClassVote, useComputer, closePops, swapPlayer, resumeBreak, jumpTo, skipQuestion, markOral,
+      showFinal, showCert, resetAll, setView, setContestant, setAnswerKey, toggleHost, toggleHelp,
+      toggleSound, buildPrintSheet, money, guarantee, renderAll, toast
+    };
+  </script>
+</body>
+</html>

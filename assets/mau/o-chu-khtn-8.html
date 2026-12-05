@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ô Chữ Hàng Ngang — Vượt Qua Từ Khóa · KHTN 8</title>
+<style>
+  :root {
+    --bg: #050b18;
+    --bg2: #0b1730;
+    --panel: #111f3c;
+    --panel2: #17284a;
+    --line: #24406f;
+    --text: #eaf2ff;
+    --muted: #9fb3d1;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --green: #34d399;
+    --red: #f87171;
+    --t1: #38bdf8;
+    --t2: #f472b6;
+    --t3: #a78bfa;
+    --t4: #34d399;
+    --radius: 16px;
+    --shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: radial-gradient(1200px 700px at 15% -10%, #16305c 0%, var(--bg) 55%) fixed;
+    color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 9px 18px; background: linear-gradient(180deg, rgba(17, 31, 60, .95), rgba(17, 31, 60, .6));
+    border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 12;
+  }
+  header h1 { margin: 0; font-size: clamp(1.05rem, 1.9vw, 1.5rem); letter-spacing: .02em; }
+  header .sub { margin: 2px 0 0; color: var(--muted); font-size: .8rem; }
+  .badge {
+    padding: 5px 12px; border-radius: 999px; background: rgba(56, 189, 248, .14);
+    border: 1px solid rgba(56, 189, 248, .45); color: var(--accent); font-weight: 700; font-size: .8rem;
+  }
+  .spacer { flex: 1 1 auto; }
+  .views { display: flex; gap: 6px; flex-wrap: wrap; }
+  .vbtn {
+    padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); font: inherit; font-size: .85rem; cursor: pointer;
+  }
+  .vbtn.on { background: var(--accent); border-color: var(--accent); color: #04101f; font-weight: 700; }
+  .ibtn {
+    width: 34px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); cursor: pointer; font-size: .95rem;
+  }
+  main { padding: 10px 18px 100px; max-width: 1680px; margin: 0 auto; }
+  .view { display: none; }
+  .view.on { display: block; }
+  .panel {
+    background: linear-gradient(180deg, var(--panel), var(--bg2)); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  /* ---- o chu ---- */
+  .board { display: grid; gap: 6px; }
+  .rowline { display: grid; grid-template-columns: 40px minmax(0, auto) minmax(180px, 1fr) 120px; gap: 8px; align-items: center; }
+  .rnum {
+    width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+    background: var(--panel2); border: 1px solid var(--line); font-weight: 800; font-size: 1.05rem; color: var(--gold);
+  }
+  .rnum.open { background: rgba(251, 191, 36, .16); border-color: var(--gold); }
+  .cells { display: flex; gap: 5px; flex-wrap: nowrap; }
+  .cell {
+    width: clamp(30px, 3.0vw, 44px); height: clamp(34px, 3.1vw, 46px); border-radius: 9px;
+    display: grid; place-items: center; font-weight: 800; font-size: clamp(.95rem, 1.6vw, 1.35rem);
+    background: linear-gradient(180deg, #1d3563, #142446); border: 1px solid var(--line); color: transparent;
+    text-transform: uppercase; cursor: pointer; transition: transform .18s, background .18s;
+  }
+  .cell.key { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .cell.shown { color: var(--text); background: linear-gradient(180deg, #2a4a83, #1b3159); }
+  .cell.key.shown { color: var(--gold); }
+  .cell.pop { animation: pop .38s ease-out; }
+  @keyframes pop { 0% { transform: rotateY(90deg) scale(.8); } 100% { transform: none; } }
+  .clue { color: var(--muted); font-size: clamp(.86rem, 1.05vw, 1rem); line-height: 1.35; }
+  .clue b { color: var(--text); }
+  .rstate { text-align: right; font-size: .82rem; color: var(--muted); }
+  .rstate .tag { display: inline-block; padding: 4px 9px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); }
+  .rstate .tag.done { color: var(--green); border-color: rgba(52, 211, 153, .5); }
+  .rstate .tag.miss { color: var(--red); border-color: rgba(248, 113, 113, .5); }
+  .keyword {
+    margin-top: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+    padding: 8px 14px;
+  }
+  .keyword .lab { color: var(--gold); font-weight: 800; letter-spacing: .08em; font-size: .85rem; }
+  .kwcells { display: flex; gap: 6px; margin-top: 4px; }
+  .kwcells .cell { width: clamp(32px, 3.2vw, 46px); height: clamp(36px, 3.4vw, 48px); font-size: clamp(1rem, 1.8vw, 1.5rem); }
+  .guessbox { display: flex; gap: 8px; align-items: center; }
+  .guessbox input {
+    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0a1730; color: var(--text); font: inherit; text-transform: uppercase; min-width: 200px;
+  }
+  /* ---- doi ---- */
+  .teams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
+  .team {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    padding: 8px 12px; border-radius: 14px; background: linear-gradient(180deg, var(--panel), var(--bg2));
+    border: 2px solid var(--line); transition: box-shadow .2s, border-color .2s;
+  }
+  .team.turn { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(251, 191, 36, .18); }
+  .t-badge { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; color: #04101f; }
+  .t-mid { min-width: 0; }
+  .t-name { font-weight: 700; font-size: clamp(.95rem, 1.2vw, 1.15rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-bar { height: 5px; border-radius: 99px; background: #0a1730; margin-top: 5px; overflow: hidden; }
+  .t-bar i { display: block; height: 100%; background: var(--accent); width: 0%; }
+  .t-right { text-align: right; }
+  .t-points { font-weight: 800; font-size: clamp(1.1rem, 1.8vw, 1.6rem); }
+  .t-unit { color: var(--muted); font-size: .72rem; margin-left: 3px; }
+  .clock { text-align: center; padding: 10px 12px; }
+  .clock .lab { color: var(--muted); font-size: .78rem; letter-spacing: .1em; }
+  .clock .num { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 900; line-height: 1.05; }
+  .clock .num.low { color: var(--red); }
+  .clock .bar { height: 6px; border-radius: 99px; background: #0a1730; overflow: hidden; margin-top: 6px; }
+  .clock .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); width: 100%; }
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+  .btn {
+    padding: 11px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel2);
+    color: var(--text); font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn.primary { background: linear-gradient(180deg, #38bdf8, #1d8fd1); border-color: #38bdf8; color: #04101f; }
+  .btn.gold { background: linear-gradient(180deg, #fbbf24, #d99406); border-color: #fbbf24; color: #241a02; }
+  .btn.good { background: linear-gradient(180deg, #34d399, #14996b); border-color: #34d399; color: #042014; }
+  .btn.bad { background: linear-gradient(180deg, #f87171, #d33f3f); border-color: #f87171; color: #2a0707; }
+  .btn small { display: block; font-weight: 600; font-size: .7rem; opacity: .8; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 14px; align-items: start; }
+  .explain { padding: 12px 14px; margin-top: 10px; border-left: 4px solid var(--gold); display: none; }
+  .explain.on { display: block; }
+  .explain h3 { margin: 0 0 6px; font-size: 1rem; color: var(--gold); }
+  .explain p { margin: 0; color: var(--text); font-size: clamp(.9rem, 1.1vw, 1.05rem); line-height: 1.5; }
+  .explain .src { color: var(--muted); font-size: .8rem; margin-top: 6px; }
+  .banner { padding: 8px 16px; text-align: center; font-weight: 800; letter-spacing: .04em; margin-bottom: 8px; font-size: clamp(1rem, 1.6vw, 1.4rem); }
+  .banner.ok { color: var(--green); border: 2px solid rgba(52, 211, 153, .55); background: rgba(52, 211, 153, .08); }
+  .banner.no { color: var(--red); border: 2px solid rgba(248, 113, 113, .5); background: rgba(248, 113, 113, .08); }
+  .rank { display: grid; gap: 8px; padding: 14px; }
+  .rankrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 90px; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); }
+  .rankrow .pos { font-weight: 900; font-size: 1.2rem; color: var(--muted); }
+  .rankrow.p1 .pos { color: var(--gold); }
+  .rankrow .nm { font-weight: 700; }
+  .rankrow .sc { font-weight: 800; font-size: 1.2rem; }
+  .rankrow .wbar { height: 8px; border-radius: 99px; background: #0a1730; overflow: hidden; }
+  .rankrow .wbar i { display: block; height: 100%; }
+  .answers { display: grid; gap: 10px; padding: 14px; }
+  .ansrow { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); font-size: .92rem; }
+  .ansrow .w { font-weight: 800; text-transform: uppercase; color: var(--gold); }
+  .ticker {
+    position: fixed; bottom: 26px; left: 0; right: 0; text-align: center; z-index: 11;
+    color: var(--muted); font-size: .84rem; line-height: 1.45; padding: 0 12px;
+  }
+  .ticker kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; font: inherit; font-size: .78rem; color: var(--text); }
+  .credit { position: fixed; bottom: 5px; left: 0; right: 0; z-index: 15; text-align: center; font-size: .68rem; color: rgba(148, 163, 184, .7); }
+  .toast {
+    position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(20px); z-index: 40;
+    background: var(--panel2); border: 1px solid var(--gold); color: var(--text); padding: 10px 16px;
+    border-radius: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: .22s;
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .overlay {
+    position: fixed; inset: 0; z-index: 30; background: rgba(3, 8, 18, .82); display: none;
+    align-items: center; justify-content: center; padding: 18px;
+  }
+  .overlay.on { display: flex; }
+  .ocard { max-width: 760px; width: 100%; padding: 20px; max-height: 88vh; overflow: auto; }
+  .ocard h2 { margin: 0 0 10px; color: var(--gold); }
+  .ocard p, .ocard li { color: var(--text); line-height: 1.55; }
+  .ocard ul { margin: 8px 0 0 18px; padding: 0; }
+  .keytable { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .9rem; }
+  .keytable td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .keytable td:first-child { width: 110px; color: var(--gold); font-weight: 700; }
+  .host {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 94vw); z-index: 34; background: var(--bg2);
+    border-left: 1px solid var(--line); box-shadow: -20px 0 50px rgba(0, 0, 0, .5); transform: translateX(103%);
+    transition: transform .25s ease; overflow: auto; padding: 16px;
+  }
+  .host.on { transform: none; }
+  .host h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .host .hp-sec { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .host h3 { margin: 0 0 8px; font-size: .82rem; letter-spacing: .08em; color: var(--accent); }
+  .host label { display: block; color: var(--muted); font-size: .78rem; margin: 8px 0 3px; }
+  .host input[type=text], .host input[type=number] {
+    width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: #0a1730; color: var(--text); font: inherit;
+  }
+  .hp-row { display: grid; grid-template-columns: minmax(0, 1fr) 62px 62px 34px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .hp-rule { display: grid; grid-template-columns: minmax(0, 1.6fr) 1fr 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .hp-rule span { font-size: .72rem; color: var(--muted); letter-spacing: .06em; }
+  .swatch { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line); cursor: pointer; }
+  .swatch.off { opacity: .3; }
+  .close { position: absolute; top: 12px; right: 14px; }
+  @media (max-width: 1100px) {
+    .grid2 { grid-template-columns: minmax(0, 1fr); }
+    .teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rowline { grid-template-columns: 40px minmax(0, auto); }
+    .clue, .rstate { grid-column: 2; }
+  }
+  @media (max-width: 620px) {
+    .cell { width: 30px; height: 36px; font-size: .95rem; }
+    .controls { grid-template-columns: minmax(0, 1fr); }
+    .teams { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* ---- phieu in ---- */
+  #print-sheet { display: none; }
+  @media print {
+    body > *:not(#print-sheet) { display: none !important; }
+    body { background: #fff; color: #000; font-family: 'Times New Roman', Times, serif; }
+    #print-sheet { display: block; }
+    .pr-title { font-size: 18pt; font-weight: 700; text-align: center; margin: 0 0 2px; }
+    .pr-sub { text-align: center; font-size: 11pt; margin: 0 0 10px; }
+    .pr-meta { font-size: 11pt; margin: 0 0 12px; }
+    .pr-round { page-break-after: avoid; font-weight: 700; font-size: 13pt; margin: 12px 0 6px; }
+    .pr-row { margin-bottom: 9px; font-size: 11.5pt; }
+    .pr-grid { font-family: 'Courier New', monospace; letter-spacing: 3px; font-size: 13pt; font-weight: 700; }
+    .pr-key { color: #0a6b3d; }
+    .pr-foot { margin-top: 14px; border-top: 1px solid #000; padding-top: 6px; font-size: 10pt; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="hd-title">Ô CHỮ HÀNG NGANG — VƯỢT QUA TỪ KHÓA</h1>
+    <p class="sub" id="hd-sub">Chủ đề: Cấu tạo nguyên tử &amp; Năng lượng cơ học · KHTN 8</p>
+  </div>
+  <span class="badge" id="hd-badge">6 hàng · 1 từ khóa</span>
+  <div class="spacer"></div>
+  <div class="views">
+    <button class="vbtn on" id="v-play" type="button">Sân chơi</button>
+    <button class="vbtn" id="v-rank" type="button">Xếp hạng</button>
+    <button class="vbtn" id="v-ans" type="button">Đáp án</button>
+  </div>
+  <button class="ibtn" id="b-print" type="button" title="In phiếu (P)">🖨</button>
+  <button class="ibtn" id="b-sound" type="button" title="Tắt/bật tiếng (M)">🔊</button>
+  <button class="ibtn" id="b-full" type="button" title="Toàn màn hình (F)">⛶</button>
+  <button class="ibtn" id="b-help" type="button" title="Trợ giúp (?)">?</button>
+  <button class="ibtn" id="b-host" type="button" title="Bảng chủ tọa (H)">⚙</button>
+</header>
+
+<main>
+  <section class="view on" id="view-play">
+    <div class="banner panel" id="banner">Bấm SPACE để bắt đầu</div>
+    <div class="teams" id="teams"></div>
+    <div class="grid2">
+      <div>
+        <div class="panel" style="padding:10px">
+          <div class="board" id="board"></div>
+          <div class="keyword panel">
+            <div>
+              <div class="lab">TỪ KHÓA — đọc theo cột đầu tiên, từ trên xuống</div>
+              <div class="kwcells" id="kw-cells"></div>
+            </div>
+            <div class="guessbox">
+              <input id="kw-input" type="text" placeholder="Điền đoán từ khóa..." autocomplete="off">
+              <button class="btn gold" id="b-guess" type="button">Đoán</button>
+            </div>
+          </div>
+          <div class="explain panel" id="explain">
+            <h3 id="ex-title">Kiến thức chuẩn</h3>
+            <p id="ex-text"></p>
+            <div class="src" id="ex-src"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel clock">
+          <div class="lab">THỜI GIAN HÀNG ĐANG MỞ</div>
+          <div class="num" id="clock">20</div>
+          <div class="bar"><i id="clock-bar"></i></div>
+        </div>
+        <div class="panel controls" style="margin-top:12px">
+          <button class="btn primary" id="b-open" type="button">Mở một hàng<small>chọn hàng 1–6</small></button>
+          <button class="btn good" id="b-right" type="button">Đúng +10<small>đội đang trả lời</small></button>
+          <button class="btn bad" id="b-wrong" type="button">Sai −5<small>hoặc hết giờ</small></button>
+          <button class="btn" id="b-hint" type="button">Lộ 1 chữ cái<small>mở rộng khi bí</small></button>
+          <button class="btn gold" id="b-next" type="button">Hàng tiếp theo<small>N</small></button>
+          <button class="btn" id="b-end" type="button">Kết thúc &amp; xếp hạng</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-rank"><div class="panel rank" id="rank-list"></div></section>
+  <section class="view" id="view-ans"><div class="panel answers" id="ans-list"></div><p class="credit" id="ans-foot"></p></section>
+</main>
+
+<div class="ticker" id="ticker"></div>
+<div class="credit" id="credit"></div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="ov-help">
+  <div class="panel ocard">
+    <h2>Hướng dẫn nhanh</h2>
+    <ul>
+      <li>Mỗi hàng là một từ khóa kiến thức KHTN 8. Đội dành quyền bằng cách <b>bấm hàng</b> (hoặc phím <b>1…6</b>).</li>
+      <li>Học sinh nói to đáp án. Chủ tọa bấm <b>ĐÚNG</b> để lộ toàn bộ chữ cái, hoặc <b>Lộ 1 chữ cái</b> khi đội bí.</li>
+      <li>Bất cứ lúc nào đội cũng có thể <b>đoán từ khóa</b>: đúng +40 và kết thúc trò chơi, sai −20 và hàng đó bị khóa.</li>
+      <li>In phiếu <b>P</b> để có bản giấy dự phòng khi mất điện; bật/tắt đáp án trong bảng chủ tọa.</li>
+    </ul>
+    <table class="keytable">
+      <tr><td>SPACE</td><td>Bắt đầu / đóng thông báo</td></tr>
+      <tr><td>1 … 6</td><td>Mở hàng tương ứng</td></tr>
+      <tr><td>C</td><td>Lộ chữ cái tiếp theo của hàng đang mở</td></tr>
+      <tr><td>ENTER</td><td>Chốt đáp án hàng đang mở (đội đang trả lời thắng)</td></tr>
+      <tr><td>K</td><td>Màn đáp án cho chủ tọa</td></tr>
+      <tr><td>V</td><td>Bảng xếp hạng</td></tr>
+      <tr><td>G</td><td>Nhập đoán từ khóa</td></tr>
+      <tr><td>H</td><td>Bảng chủ tọa</td></tr>
+      <tr><td>P / M / F / ?</td><td>In / tắt tiếng / toàn màn hình / trợ giúp</td></tr>
+    </table>
+    <p style="margin-top:14px"><button class="btn primary" id="ov-help-close" type="button">Đã hiểu</button></p>
+  </div>
+</div>
+
+<div class="overlay" id="ov-intro">
+  <div class="panel ocard">
+    <h2 id="in-title">Ô CHỮ HÀNG NGANG — VƯỢT QUA TỪ KHÓA</h2>
+    <p id="in-sub"></p>
+    <ul>
+      <li><b>6 hàng</b> ngang, mỗi hàng một thuật ngữ KHTN 8 (Cấu tạo nguyên tử, Cơ học, Hóa học).</li>
+      <li><b>Từ khóa 6 chữ cái</b> đọc theo cột đầu tiên — đoán sớm được cộng 40 điểm.</li>
+      <li>Thời lượng dự kiến: <b>12–15 phút</b>, dùng cho Hoạt động Khởi động hoặc Luyện tập.</li>
+    </ul>
+    <p><button class="btn primary" id="ov-start" type="button">Vào sân chơi</button></p>
+    <p class="src" id="in-note" style="color:var(--muted);font-size:.8rem"></p>
+  </div>
+</div>
+
+<div class="overlay" id="ov-end">
+  <div class="panel ocard">
+    <h2>Từ khóa &amp; xếp hạng</h2>
+    <p id="end-kw" style="font-size:1.6rem;font-weight:900;color:var(--gold);letter-spacing:.14em"></p>
+    <div id="end-rank"></div>
+    <p><button class="btn primary" id="ov-again" type="button">Chơi lại</button></p>
+  </div>
+</div>
+
+<aside class="host" id="host">
+  <button class="ibtn close" id="host-close" type="button">✕</button>
+  <h2>Chủ tọa điều khiển</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin:0">Đổi tên đội, thời gian, điểm và xử lý tình huống ngoài dự kiến.</p>
+  <div class="hp-sec">
+    <h3>ĐỘI CHƠI</h3>
+    <div id="hp-teams"></div>
+  </div>
+  <div class="hp-sec">
+    <h3>LUẬT ĐIỂM</h3>
+    <div class="hp-rule"><span>Hàng đúng</span><span>Hàng sai</span><span>Từ khóa đúng</span><span>Từ khóa sai</span></div>
+    <div class="hp-rule">
+      <input type="number" id="hp-right"><input type="number" id="hp-wrong">
+      <input type="number" id="hp-kwok"><input type="number" id="hp-kwno">
+    </div>
+    <label>Giây mỗi hàng</label>
+    <input type="number" id="hp-seconds">
+  </div>
+  <div class="hp-sec">
+    <h3>PHIẾU IN DỰ PHÒNG</h3>
+    <div class="hp-rule"><span>In kèm đáp án (chỉ giáo viên giữ)</span></div>
+    <div class="hp-rule"><button class="btn" id="hp-key" type="button">Đang BẬT đáp án</button></div>
+    <div class="hp-rule"><button class="btn" id="hp-print" type="button">Mở hộp in (P)</button></div>
+  </div>
+  <div class="hp-sec">
+    <h3>TÌNH HUỐNG</h3>
+    <button class="btn" id="hp-unlock" type="button">Mở khóa lại mọi hàng</button>
+    <button class="btn bad" id="hp-reset" type="button" style="margin-top:8px">Chơi lại từ đầu</button>
+  </div>
+</aside>
+
+<div id="print-sheet"></div>
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     KHU VỰC DỄ CHỈNH SỬA CHO GIÁO VIÊN / AI
+     Đổi chủ đề: sửa các ô "word / clue / explain" bên dưới.
+     Từ khóa luôn là chữ cái ĐẦU TIÊN của từng hàng, đọc từ trên xuống.
+     ============================================================ */
+  var SHOW_CONFIG = {
+    title: "Ô CHỮ HÀNG NGANG — VƯỢT QUA TỪ KHÓA",
+    subject: "KHTN 8",
+    topic: "Cấu tạo nguyên tử · Cơ học · Hóa học (ôn tập học kỳ I)",
+    sourceNote: "Thuật ngữ và định nghĩa theo yêu cầu cần đạt môn Khoa học tự nhiên lớp 8; nội dung do AI hỗ trợ soạn, giáo viên kiểm duyệt.",
+    seconds: 20,
+    points: { right: 10, wrong: 5, keywordRight: 40, keywordWrong: 20 },
+    teams: [
+      { name: "Đội 1", color: "#38bdf8", active: true },
+      { name: "Đội 2", color: "#f472b6", active: true },
+      { name: "Đội 3", color: "#a78bfa", active: true },
+      { name: "Đội 4", color: "#34d399", active: true }
+    ],
+    keyword: {
+      word: "PROTON",
+      clue: "Hạt mang điện tích dương, nằm trong hạt nhân nguyên tử.",
+      explain: "Số proton trong hạt nhân bằng số đơn vị điện tích hạt nhân và bằng số electron khi nguyên tử trung hòa về điện."
+    },
+    rows: [
+      {
+        word: "PHÂN TỬ",
+        clue: "Hạt đại diện cho chất, gồm các nguyên tử liên kết với nhau và thể hiện đầy đủ tính chất hóa học của chất.",
+        explain: "Phân tử nước tạo thành từ 2 nguyên tử H và 1 nguyên tử O; khối lượng phân tử bằng tổng khối lượng các nguyên tử trong nó."
+      },
+      {
+        word: "RÒNG RỌC",
+        clue: "Máy cơ học gồm một bánh xe quay quanh trục, dùng để nâng vật.",
+        explain: "Ròng rọc cố định chỉ đổi hướng của lực, không lợi về độ lớn; ròng rọc động cho lợi 2 lần về lực nhưng thiệt 2 lần về đường đi."
+      },
+      {
+        word: "OXIT",
+        clue: "Hợp chất gồm hai nguyên tố, trong đó một nguyên tố là oxi.",
+        explain: "CO2, Fe2O3, CaO đều là oxit. Công thức dạng E(O)x; oxit axit thường tạo axit khi tác dụng với nước, oxit bazơ tạo bazơ."
+      },
+      {
+        word: "THỂ TÍCH",
+        clue: "Phần không gian một vật chiếm chỗ; đơn vị thường dùng là cm³ hoặc lít.",
+        explain: "1 lít = 1 dm³ = 1000 cm³. Thể tích hình hộp chữ nhật bằng a·b·c, thể tích hình lập phương bằng a³."
+      },
+      {
+        word: "OZON",
+        clue: "Dạng thù hình của oxi, phân tử gồm ba nguyên tử oxi, tập trung nhiều ở tầng bình lưu.",
+        explain: "O3 hấp thụ phần lớn tia cực tím từ Mặt Trời; tầng ozon bị mỏng đi do một số khí công nghiệp nhóm CFC."
+      },
+      {
+        word: "NGUYÊN TỬ",
+        clue: "Hạt trung hòa về điện, gồm hạt nhân mang điện dương và lớp vỏ electron mang điện âm.",
+        explain: "Hạt nhân gồm proton mang điện dương và notron không mang điện; electron mang điện âm chuyển động quanh hạt nhân và xếp thành từng lớp."
+      }
+    ]
+  };
+  /* ================ HẾT KHU VỰC CHỈNH SỬA ================ */
+
+  var CFG = SHOW_CONFIG;
+  var LETTERS = "ABCDEFGH";
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined && text !== null) { n.textContent = text; }
+    return n;
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  var state = {
+    phase: "intro", view: "play",
+    roundIdx: 0, rowIdx: -1, turnTeam: -1,
+    shown: [], locked: [], scores: [],
+    timeLeft: 0, timeTotal: 0, timerId: null, lastWhole: 0,
+    muted: false, answerKey: true, log: [], kwOpen: false
+  };
+  CFG.rows.forEach(function (_, i) { state.shown.push([]); state.locked.push(false); });
+  CFG.teams.forEach(function () { state.scores.push(0); });
+
+  var R = function () { return CFG.rows[state.rowIdx]; };
+  var activeIdx = function () {
+    var out = [];
+    CFG.teams.forEach(function (t, i) { if (t.active) { out.push(i); } });
+    return out;
+  };
+  var teamName = function (i) { return (CFG.teams[i] && CFG.teams[i].name) || ("Đội " + (i + 1)); };
+  var maxLen = function () {
+    var m = 0;
+    CFG.rows.forEach(function (r) { if (r.word.length > m) { m = r.word.length; } });
+    return m;
+  };
+
+  /* ---------------- am thanh (WebAudio, khong tep ngoai) ---------------- */
+  var actx = null;
+  function audio() {
+    if (state.muted) { return null; }
+    if (!actx) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) { return null; }
+      try { actx = new Ctx(); } catch (e) { return null; }
+    }
+    if (actx.state === "suspended") { actx.resume(); }
+    return actx;
+  }
+  function tone(freq, dur, type, gain, delay) {
+    var c = audio();
+    if (!c) { return; }
+    var t0 = c.currentTime + (delay || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.14, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  function snd(name) {
+    if (state.muted) { return; }
+    if (name === "open") { tone(523, 0.12, "triangle", 0.12); tone(784, 0.14, "triangle", 0.1, 0.09); }
+    else if (name === "letter") { tone(660, 0.07, "square", 0.07); }
+    else if (name === "right") { tone(523, 0.1, "sine", 0.16); tone(659, 0.1, "sine", 0.16, 0.09); tone(784, 0.22, "sine", 0.16, 0.18); }
+    else if (name === "wrong") { tone(220, 0.22, "sawtooth", 0.12); tone(160, 0.28, "sawtooth", 0.1, 0.1); }
+    else if (name === "tick") { tone(1100, 0.04, "square", 0.05); }
+    else if (name === "win") { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.28, "triangle", 0.15, i * 0.13); }); }
+  }
+
+  /* ---------------- dong ho ---------------- */
+  function startTimer(seconds) {
+    stopTimer();
+    state.timeTotal = seconds; state.timeLeft = seconds; state.lastWhole = seconds;
+    renderClock();
+    state.timerId = setInterval(function () {
+      state.timeLeft = Math.max(0, state.timeLeft - 0.1);
+      var whole = Math.ceil(state.timeLeft);
+      if (whole !== state.lastWhole) {
+        state.lastWhole = whole;
+        if (whole <= 5 && whole > 0) { snd("tick"); }
+      }
+      renderClock();
+      if (state.timeLeft <= 0) { stopTimer(); timeUp(); }
+    }, 100);
+  }
+  function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+  function renderClock() {
+    var c = $("clock");
+    c.textContent = Math.ceil(state.timeLeft);
+    c.className = "num" + (state.timeLeft <= 5 ? " low" : "");
+    var pct = state.timeTotal ? (state.timeLeft / state.timeTotal * 100) : 0;
+    $("clock-bar").style.width = pct.toFixed(1) + "%";
+  }
+
+  /* ---------------- banner + toast ---------------- */
+  function renderBanner(text, kind) {
+    var b = $("banner");
+    b.textContent = text;
+    b.className = "banner panel" + (kind ? " " + kind : "");
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+
+  /* ---------------- doi ---------------- */
+  function renderTeams() {
+    var box = $("teams");
+    box.textContent = "";
+    var top = Math.max(1, Math.max.apply(null, state.scores.filter(function (_, i) { return CFG.teams[i].active; })));
+    CFG.teams.forEach(function (t, i) {
+      if (!t.active) { return; }
+      var card = el("div", "team panel" + (state.turnTeam === i && state.phase === "row" ? " turn" : ""));
+      var badge = el("div", "t-badge", i + 1);
+      badge.style.background = t.color;
+      var mid = el("div", "t-mid");
+      mid.appendChild(el("div", "t-name", t.name));
+      var bar = el("div", "t-bar");
+      var fill = el("i");
+      fill.style.width = (state.scores[i] / top * 100).toFixed(1) + "%";
+      fill.style.background = t.color;
+      bar.appendChild(fill);
+      mid.appendChild(bar);
+      var right = el("div", "t-right");
+      var pts = el("div", "t-points", state.scores[i]);
+      pts.style.color = t.color;
+      right.appendChild(pts);
+      right.appendChild(el("span", "t-unit", "điểm"));
+      card.append(badge, mid, right);
+      box.appendChild(card);
+    });
+  }
+
+  /* ---------------- o chu ---------------- */
+  function renderBoard() {
+    var box = $("board");
+    box.textContent = "";
+    CFG.rows.forEach(function (row, ri) {
+      var line = el("div", "rowline");
+      var num = el("div", "rnum" + (state.rowIdx === ri ? " open" : ""), ri + 1);
+      num.title = "Mở hàng " + (ri + 1);
+      num.addEventListener("click", function () { openRow(ri); });
+      var cells = el("div", "cells");
+      var letters = row.word.split("");
+      letters.forEach(function (ch, ci) {
+        var c = el("div", "cell" + (ci === 0 ? " key" : "") + (state.shown[ri].indexOf(ci) >= 0 ? " shown" : ""), ch);
+        c.addEventListener("click", function () {
+          if (state.locked[ri] || state.rowIdx !== ri) { return; }
+          revealCell(ri, ci);
+        });
+        cells.appendChild(c);
+      });
+      var clue = el("div", "clue");
+      if (state.shown[ri].length >= 2 || state.phase === "final") {
+        clue.innerHTML = "<b>Hàng " + (ri + 1) + ":</b> " + esc(row.clue);
+      } else {
+        clue.textContent = "Hàng " + (ri + 1) + ": " + row.word.length + " chữ cái — " + row.clue;
+      }
+      var st = el("div", "rstate");
+      var tag = el("span", "tag" + (state.locked[ri] ? " done" : ""), state.locked[ri] ? "HOÀN THÀNH" : (state.rowIdx === ri ? "ĐANG MỞ" : "chưa mở"));
+      st.appendChild(tag);
+      line.append(num, cells, clue, st);
+      box.appendChild(line);
+    });
+    renderKeyword();
+  }
+  function renderKeyword() {
+    var box = $("kw-cells");
+    box.textContent = "";
+    CFG.keyword.word.split("").forEach(function (ch, ci) {
+      var known = state.locked[ci] || (state.phase === "final" && state.answerKey);
+      var c = el("div", "cell key" + (known ? " shown" : ""), ch);
+      box.appendChild(c);
+    });
+  }
+
+  function revealCell(ri, ci) {
+    if (state.shown[ri].indexOf(ci) >= 0) { return; }
+    state.shown[ri].push(ci);
+    snd("letter");
+    renderBoard();
+    var cell = $("board").children[ri].querySelectorAll(".cell")[ci];
+    if (cell) { cell.classList.add("pop"); }
+  }
+  function revealNext(ri) {
+    var word = CFG.rows[ri].word;
+    for (var ci = 1; ci < word.length; ci++) {
+      if (state.shown[ri].indexOf(ci) < 0) { revealCell(ri, ci); return; }
+    }
+    revealCell(ri, 0);
+  }
+  function revealAll(ri) {
+    for (var ci = 0; ci < CFG.rows[ri].word.length; ci++) {
+      if (state.shown[ri].indexOf(ci) < 0) { state.shown[ri].push(ci); }
+    }
+  }
+
+  /* ---------------- vong choi ---------------- */
+  function openRow(ri) {
+    if (state.phase === "intro" || state.phase === "final") { return; }
+    if (state.locked[ri]) { toast("Hàng " + (ri + 1) + " đã hoàn thành"); return; }
+    if (state.rowIdx === ri) { return; }
+    state.rowIdx = ri;
+    state.turnTeam = nextTurn();
+    state.phase = "row";
+    renderBanner("Hàng " + (ri + 1) + " — quyền trả lời: " + teamName(state.turnTeam));
+    $("explain").classList.remove("on");
+    snd("open");
+    startTimer(CFG.seconds);
+    renderBoard(); renderTeams(); renderTicker();
+  }
+  function nextTurn() {
+    var act = activeIdx();
+    if (!act.length) { return -1; }
+    var last = state.log.length ? state.log[state.log.length - 1].team : -1;
+    var pos = act.indexOf(last);
+    return act[(pos + 1) % act.length];
+  }
+  function markRight() {
+    if (state.rowIdx < 0 || state.locked[state.rowIdx]) { toast("Chưa mở hàng nào"); return; }
+    stopTimer();
+    var ri = state.rowIdx;
+    revealAll(ri);
+    state.locked[ri] = true;
+    var d = CFG.points.right;
+    state.scores[state.turnTeam] += d;
+    state.log.push({ team: state.turnTeam, row: ri, ok: true, delta: d });
+    snd("right");
+    showExplain(ri, true, d);
+    renderBanner(teamName(state.turnTeam) + " trả lời đúng: " + CFG.rows[ri].word + "  +" + d, "ok");
+    state.rowIdx = -1;
+    renderBoard(); renderTeams(); renderTicker();
+  }
+  function markWrong(manual) {
+    if (state.rowIdx < 0) { return; }
+    stopTimer();
+    var ri = state.rowIdx;
+    revealNext(ri);
+    var d = -Math.abs(CFG.points.wrong);
+    state.scores[state.turnTeam] += d;
+    state.log.push({ team: state.turnTeam, row: ri, ok: false, delta: d });
+    snd("wrong");
+    renderBanner(teamName(state.turnTeam) + " chưa đúng — " + d + " điểm, hàng vẫn mở", "no");
+    renderBoard(); renderTeams(); renderTicker();
+  }
+  function timeUp() {
+    if (state.rowIdx < 0) { return; }
+    revealNext(state.rowIdx);
+    renderBanner("Hết giờ hàng " + (state.rowIdx + 1) + " — đã lộ thêm một chữ cái", "no");
+    snd("wrong");
+    renderBoard(); renderTicker();
+  }
+  function showExplain(ri, ok, d) {
+    var row = CFG.rows[ri];
+    $("ex-title").textContent = (ok ? "ĐÚNG — " : "") + "Kiến thức chuẩn: " + row.word;
+    $("ex-text").textContent = row.explain;
+    $("ex-src").textContent = CFG.sourceNote;
+    $("explain").classList.add("on");
+  }
+  function guessKeyword() {
+    var v = $("kw-input").value.trim().toUpperCase();
+    if (!v) { toast("Gõ đoán của đội vào ô trước đã"); return; }
+    if (v === CFG.keyword.word.toUpperCase()) {
+      stopTimer();
+      var t = state.turnTeam >= 0 ? state.turnTeam : activeIdx()[0];
+      state.scores[t] += CFG.points.keywordRight;
+      state.log.push({ team: t, row: -1, ok: true, delta: CFG.points.keywordRight });
+      CFG.rows.forEach(function (_, ri) { revealAll(ri); state.locked[ri] = true; });
+      snd("win");
+      renderBanner("ĐÚNG TỪ KHÓA — " + teamName(t) + " +" + CFG.points.keywordRight, "ok");
+      finish();
+    } else {
+      var t2 = state.turnTeam >= 0 ? state.turnTeam : activeIdx()[0];
+      state.scores[t2] -= Math.abs(CFG.points.keywordWrong);
+      snd("wrong");
+      toast("Sai từ khóa — " + teamName(t2) + " −" + Math.abs(CFG.points.keywordWrong));
+      renderTeams();
+    }
+    $("kw-input").value = "";
+  }
+  function finish() {
+    stopTimer();
+    state.phase = "final";
+    state.rowIdx = -1;
+    CFG.rows.forEach(function (_, ri) { revealAll(ri); state.locked[ri] = true; });
+    renderBoard(); renderTeams();
+    $("end-kw").textContent = CFG.keyword.word + " — " + CFG.keyword.clue;
+    var box = $("end-rank");
+    box.textContent = "";
+    rankRows().forEach(function (r, i) {
+      var line = el("div", "rankrow" + (i === 0 ? " p1" : ""));
+      line.appendChild(el("div", "pos", i + 1));
+      line.appendChild(el("div", "nm", r.name));
+      line.appendChild(el("div", "sc", r.score + " điểm"));
+      line.appendChild(el("div", ""));
+      box.appendChild(line);
+    });
+    $("ov-end").classList.add("on");
+    renderTicker();
+  }
+  function rankRows() {
+    return activeIdx().map(function (i) { return { i: i, name: CFG.teams[i].name, score: state.scores[i], color: CFG.teams[i].color }; })
+      .sort(function (a, b) { return b.score - a.score; });
+  }
+
+  /* ---------------- man xep hang / dap an ---------------- */
+  function renderRank() {
+    var box = $("rank-list");
+    box.textContent = "";
+    var rows = rankRows();
+    var top = Math.max(1, rows.length ? rows[0].score : 1);
+    rows.forEach(function (r, i) {
+      var line = el("div", "rankrow" + (i === 0 ? " p1" : ""));
+      line.appendChild(el("div", "pos", i + 1));
+      line.appendChild(el("div", "nm", r.name + (i === 0 ? " ★" : "")));
+      line.appendChild(el("div", "sc", r.score + " điểm"));
+      var bar = el("div", "wbar");
+      var fill = el("i");
+      fill.style.width = Math.max(0, r.score / top * 100).toFixed(1) + "%";
+      fill.style.background = r.color;
+      bar.appendChild(fill);
+      line.appendChild(bar);
+      box.appendChild(line);
+    });
+  }
+  function renderAnswers() {
+    var box = $("ans-list");
+    box.textContent = "";
+    CFG.rows.forEach(function (row, ri) {
+      var line = el("div", "ansrow");
+      line.appendChild(el("div", "", LETTERS[ri] + "."));
+      line.appendChild(el("div", "w", row.word));
+      line.appendChild(el("div", "", row.explain));
+      box.appendChild(line);
+    });
+    var kw = el("div", "ansrow");
+    kw.appendChild(el("div", "", "TK"));
+    kw.appendChild(el("div", "w", CFG.keyword.word));
+    kw.appendChild(el("div", "", CFG.keyword.explain));
+    box.appendChild(kw);
+    $("ans-foot").textContent = CFG.sourceNote + " — Nhấn P để in phiếu (tắt đáp án trong bảng chủ tọa trước khi phát cho học sinh).";
+  }
+  function renderTicker() {
+    var t = $("ticker");
+    if (state.phase === "row") {
+      t.innerHTML = "Hàng <b>" + (state.rowIdx + 1) + "</b> · quyền trả lời: <b>" + esc(teamName(state.turnTeam)) +
+        "</b> — nhấn <kbd>ENTER</kbd> nếu đội đó đúng, <kbd>S</kbd> nếu sai, <kbd>C</kbd> để lộ thêm chữ cái";
+    } else if (state.phase === "final") {
+      t.innerHTML = "Kết thúc: <b>" + esc(CFG.keyword.word) + "</b> — nhấn <kbd>V</kbd> xem xếp hạng, <kbd>N</kbd> chơi lại";
+    } else {
+      t.innerHTML = "Nhấn <kbd>SPACE</kbd> để mở hàng · <kbd>1…6</kbd> chọn hàng · <kbd>G</kbd> đoán từ khóa · <kbd>H</kbd> chủ tọa · <kbd>?</kbd> trợ giúp";
+    }
+  }
+
+  /* ---------------- chuyen man ---------------- */
+  function setView(v) {
+    state.view = v;
+    ["play", "rank", "ans"].forEach(function (k) {
+      $("view-" + k).classList.toggle("on", k === v);
+      $("v-" + (k === "ans" ? "ans" : k)).classList.toggle("on", k === v);
+    });
+    if (v === "rank") { renderRank(); }
+    if (v === "ans") { renderAnswers(); }
+  }
+  function toggleHelp(on) { $("ov-help").classList.toggle("on", on === undefined ? !$("ov-help").classList.contains("on") : on); }
+  function toggleHost(on) {
+    $("host").classList.toggle("on", on === undefined ? !$("host").classList.contains("on") : on);
+    if ($("host").classList.contains("on")) { renderHost(); }
+  }
+  function toggleSound() {
+    state.muted = !state.muted;
+    $("b-sound").textContent = state.muted ? "🔇" : "🔊";
+    if (!state.muted) { snd("letter"); }
+  }
+  function goFullscreen() {
+    if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); } }
+    else if (document.exitFullscreen) { document.exitFullscreen(); }
+  }
+
+  /* ---------------- chu toa ---------------- */
+  function renderHost() {
+    var box = $("hp-teams");
+    box.textContent = "";
+    CFG.teams.forEach(function (t, i) {
+      var row = el("div", "hp-row");
+      var sw = el("button", "swatch" + (t.active ? "" : " off"));
+      sw.style.background = t.color;
+      sw.title = "Bật/tắt đội";
+      sw.addEventListener("click", function () { t.active = !t.active; renderHost(); renderTeams(); });
+      var name = el("input");
+      name.type = "text"; name.value = t.name;
+      name.addEventListener("input", function () { t.name = name.value; renderTeams(); });
+      var minus = el("button", "btn", "−5");
+      minus.addEventListener("click", function () { adjustScore(i, -5); });
+      var plus = el("button", "btn", "+5");
+      plus.addEventListener("click", function () { adjustScore(i, 5); });
+      var pts = el("div", "hp-pts", state.scores[i] + "đ");
+      pts.style.color = t.color;
+      row.append(sw, name, minus, plus);
+      box.appendChild(row);
+      box.appendChild(pts);
+    });
+    $("hp-right").value = CFG.points.right;
+    $("hp-wrong").value = CFG.points.wrong;
+    $("hp-kwok").value = CFG.points.keywordRight;
+    $("hp-kwno").value = CFG.points.keywordWrong;
+    $("hp-seconds").value = CFG.seconds;
+    $("hp-key").textContent = state.answerKey ? "Đang BẬT đáp án" : "Đang TẮT đáp án";
+  }
+  function adjustScore(i, d) { state.scores[i] += d; renderTeams(); renderHost(); renderRank(); toast(teamName(i) + " " + (d > 0 ? "+" : "") + d); }
+  function bindHostNumbers() {
+    [["hp-right", "right"], ["hp-wrong", "wrong"], ["hp-kwok", "keywordRight"], ["hp-kwno", "keywordWrong"]].forEach(function (p) {
+      $(p[0]).addEventListener("change", function () { CFG.points[p[1]] = Math.abs(parseInt($(p[0]).value, 10) || 0); });
+    });
+    $("hp-seconds").addEventListener("change", function () { CFG.seconds = Math.max(5, parseInt($("hp-seconds").value, 10) || 20); });
+    $("hp-key").addEventListener("click", function () { setAnswerKey(!state.answerKey); });
+    $("hp-print").addEventListener("click", doPrint);
+    $("hp-unlock").addEventListener("click", function () {
+      CFG.rows.forEach(function (_, ri) { state.locked[ri] = false; });
+      renderBoard(); toast("Đã mở khóa lại toàn bộ hàng");
+    });
+    $("hp-reset").addEventListener("click", resetAll);
+  }
+  function setAnswerKey(on) {
+    state.answerKey = !!on;
+    $("hp-key").textContent = on ? "Đang BẬT đáp án" : "Đang TẮT đáp án";
+    buildPrintSheet();
+    renderKeyword();
+  }
+
+  /* ---------------- phieu in ---------------- */
+  function buildPrintSheet() {
+    var s = $("print-sheet");
+    s.textContent = "";
+    s.appendChild(el("div", "pr-title", CFG.title));
+    s.appendChild(el("div", "pr-sub", "Chủ đề: " + CFG.topic + " — Phiếu dự phòng khi mất điện / mất mạng"));
+    s.appendChild(el("div", "pr-meta", "Lớp: ……………………  Ngày: ……………………  Đội 1: ………  Đội 2: ………  Đội 3: ………  Đội 4: ………"));
+    s.appendChild(el("div", "pr-round", "BẢNG Ô CHỮ (" + CFG.rows.length + " hàng — điền chữ cái vào mỗi ô)"));
+    CFG.rows.forEach(function (row, ri) {
+      var line = el("div", "pr-row");
+      var grid = el("div", "pr-grid");
+      var letters = row.word.split("");
+      grid.textContent = letters.map(function (ch, ci) {
+        if (state.answerKey) { return ci === 0 ? "[" + ch + "]" : ch; }
+        return ci === 0 ? "[ ]" : "＿";
+      }).join(" ");
+      line.appendChild(el("div", "", "Hàng " + (ri + 1) + " (" + row.word.length + " chữ cái): " + row.clue));
+      line.appendChild(grid);
+      if (state.answerKey) {
+        var k = el("div", "pr-key", "Đáp án: " + row.word + " — " + row.explain);
+        line.appendChild(k);
+      }
+      s.appendChild(line);
+    });
+    var kw = el("div", "pr-row");
+    kw.appendChild(el("div", "", "TỪ KHÓA (" + CFG.keyword.word.length + " chữ cái, đọc theo cột đầu tiên): " + CFG.keyword.clue));
+    kw.appendChild(el("div", "pr-grid", state.answerKey ? CFG.keyword.word.split("").join(" ") : CFG.keyword.word.split("").map(function () { return "＿"; }).join(" ")));
+    if (state.answerKey) { kw.appendChild(el("div", "pr-key", "Đáp án: " + CFG.keyword.word + " — " + CFG.keyword.explain)); }
+    s.appendChild(kw);
+    s.appendChild(el("div", "pr-foot", CFG.sourceNote + " — Phiếu " + (state.answerKey ? "CÓ đáp án, chỉ giáo viên giữ." : "KHÔNG đáp án, phát cho học sinh.")));
+  }
+  function doPrint() { buildPrintSheet(); window.print(); }
+
+  /* ---------------- dieu khien ---------------- */
+  function startGame() {
+    state.phase = "board";
+    $("ov-intro").classList.remove("on");
+    renderBanner("Chọn một hàng (phím 1–6) để mở");
+    renderBoard(); renderTeams(); renderTicker();
+  }
+  function nextRow() {
+    for (var ri = 0; ri < CFG.rows.length; ri++) { if (!state.locked[ri]) { openRow(ri); return; } }
+    finish();
+  }
+  function resetAll() {
+    stopTimer();
+    state.phase = "intro"; state.rowIdx = -1; state.turnTeam = -1; state.kwOpen = false;
+    state.shown = []; state.locked = []; state.log = [];
+    CFG.rows.forEach(function () { state.shown.push([]); state.locked.push(false); });
+    state.scores = CFG.teams.map(function () { return 0; });
+    $("explain").classList.remove("on");
+    $("ov-end").classList.remove("on");
+    toggleHost(false);
+    renderBanner("Bấm SPACE để bắt đầu");
+    renderBoard(); renderTeams(); renderTicker();
+    $("ov-intro").classList.add("on");
+  }
+
+  /* ---------------- gan nut ---------------- */
+  function wire() {
+    $("v-play").addEventListener("click", function () { setView("play"); });
+    $("v-rank").addEventListener("click", function () { setView("rank"); });
+    $("v-ans").addEventListener("click", function () { setView("ans"); });
+    $("b-print").addEventListener("click", doPrint);
+    $("b-sound").addEventListener("click", toggleSound);
+    $("b-full").addEventListener("click", goFullscreen);
+    $("b-help").addEventListener("click", function () { toggleHelp(); });
+    $("b-host").addEventListener("click", function () { toggleHost(); });
+    $("host-close").addEventListener("click", function () { toggleHost(false); });
+    $("ov-help-close").addEventListener("click", function () { toggleHelp(false); });
+    $("ov-start").addEventListener("click", startGame);
+    $("ov-again").addEventListener("click", resetAll);
+    $("b-open").addEventListener("click", function () { nextRow(); });
+    $("b-right").addEventListener("click", markRight);
+    $("b-wrong").addEventListener("click", function () { markWrong(true); });
+    $("b-hint").addEventListener("click", function () { if (state.rowIdx >= 0) { revealNext(state.rowIdx); } else { toast("Chưa mở hàng nào"); } });
+    $("b-next").addEventListener("click", function () { state.rowIdx = -1; nextRow(); });
+    $("b-end").addEventListener("click", finish);
+    $("b-guess").addEventListener("click", guessKeyword);
+    $("kw-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { guessKeyword(); e.stopPropagation(); } });
+    bindHostNumbers();
+    document.addEventListener("keydown", onKey);
+  }
+  function onKey(e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) { return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+    var k = (e.key || "").toLowerCase();
+    if (k === " " || e.key === "Spacebar") {
+      e.preventDefault();
+      if (state.phase === "intro") { startGame(); }
+      else if ($("ov-help").classList.contains("on")) { toggleHelp(false); }
+      else { nextRow(); }
+      return;
+    }
+    if (/^[1-9]$/.test(k)) { var ri = parseInt(k, 10) - 1; if (ri < CFG.rows.length) { openRow(ri); } return; }
+    if (k === "c") { if (state.rowIdx >= 0) { revealNext(state.rowIdx); } return; }
+    if (k === "enter") { markRight(); return; }
+    if (k === "s") { markWrong(true); return; }
+    if (k === "n") { state.rowIdx = -1; nextRow(); return; }
+    if (k === "g") { $("kw-input").focus(); toast("Gõ đoán từ khóa rồi Enter"); return; }
+    if (k === "v") { setView(state.view === "rank" ? "play" : "rank"); return; }
+    if (k === "k") { setView(state.view === "ans" ? "play" : "ans"); return; }
+    if (k === "h") { toggleHost(); return; }
+    if (k === "p") { doPrint(); return; }
+    if (k === "m") { toggleSound(); return; }
+    if (k === "f") { goFullscreen(); return; }
+    if (k === "?") { toggleHelp(); return; }
+    if (e.key === "Escape") { toggleHelp(false); toggleHost(false); $("ov-end").classList.remove("on"); }
+  }
+
+  /* ---------------- khoi dong ---------------- */
+  function boot() {
+    document.title = CFG.title + " · " + CFG.subject;
+    $("hd-title").textContent = CFG.title;
+    $("hd-sub").textContent = "Chủ đề: " + CFG.topic + " · " + CFG.subject + " · " + CFG.rows.length + " hàng";
+    $("hd-badge").textContent = CFG.rows.length + " hàng · từ khóa " + CFG.keyword.word.length + " chữ";
+    $("in-title").textContent = CFG.title;
+    $("in-sub").textContent = "Chủ đề: " + CFG.topic + " — " + CFG.subject;
+    $("in-note").textContent = CFG.sourceNote;
+    $("credit").textContent = "Mẫu Trò chơi ô chữ — 1 tệp HTML, chạy 100% ngoại tuyến, không cần mạng · " + CFG.subject;
+    renderBoard(); renderTeams(); renderClock(); renderTicker(); buildPrintSheet();
+    wire();
+    $("ov-intro").classList.add("on");
+  }
+
+  window.DEMO = {
+    CFG: CFG, state: state, $: $, startGame: startGame, openRow: openRow, revealCell: revealCell,
+    revealNext: revealNext, markRight: markRight, markWrong: markWrong, guessInput: function (v) { $("kw-input").value = v; guessKeyword(); },
+    nextRow: nextRow, finish: finish, resetAll: resetAll, adjustScore: adjustScore, setView: setView,
+    setAnswerKey: setAnswerKey, toggleHost: toggleHost, toggleHelp: toggleHelp, buildPrintSheet: buildPrintSheet, toast: toast
+  };
+
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", boot); }
+  else { boot(); }
+})();
+</script>
+
+</body>
+</html>

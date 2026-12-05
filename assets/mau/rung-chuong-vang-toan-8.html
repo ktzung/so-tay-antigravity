@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rung chuông vàng Toán 8 — Ôn tập học kì I (Hằng đẳng thức đáng nhớ)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #050b18; --panel: rgba(15, 23, 42, 0.92); --line: rgba(148, 163, 184, 0.25);
+    --txt: #f8fafc; --muted: #9fb2cc; --accent: #38bdf8; --gold: #fbbf24; --ok: #22c55e; --bad: #ef4444;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--txt); min-height: 100vh;
+    background: radial-gradient(1100px 620px at 10% -12%, #12325c 0%, transparent 60%),
+                radial-gradient(900px 540px at 100% 0%, #3a2050 0%, transparent 55%), var(--bg);
+  }
+  button { font-family: inherit; }
+  .hidden { display: none !important; }
+
+  /* ---------- THANH TRÊN CÙNG ---------- */
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 7px 16px; border-bottom: 1px solid var(--line); background: rgba(2, 6, 23, 0.8); }
+  .brand { min-width: 0; }
+  .brand h1 { font-size: clamp(.92rem, 1.35vw, 1.16rem); letter-spacing: .4px; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand p { font-size: clamp(.7rem, .92vw, .8rem); color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .round-chip, .alive-chip { padding: 5px 13px; border-radius: 999px; font-weight: 800; font-size: clamp(.8rem, 1vw, .95rem); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .round-chip { border: 1px solid rgba(56,189,248,.45); background: rgba(56,189,248,.14); color: #bae6fd; }
+  .alive-chip { border: 1px solid rgba(251,191,36,.5); background: rgba(251,191,36,.16); color: #fde68a; }
+  .alive-chip.low { border-color: var(--bad); background: rgba(239,68,68,.18); color: #fecaca; }
+  .spacer { flex: 1 1 auto; }
+  .tabs { display: flex; gap: 4px; background: rgba(15,23,42,.8); padding: 4px; border-radius: 11px; border: 1px solid var(--line); }
+  .tabs button { border: 0; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; padding: 6px 11px; border-radius: 8px; font-size: .84rem; }
+  .tabs button.on { background: var(--accent); color: #04121f; }
+  .tabs button:hover:not(.on) { color: #e2e8f0; background: rgba(148,163,184,.14); }
+  .tools { display: flex; gap: 6px; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line); background: rgba(15,23,42,.85); color: #e2e8f0; font-size: .92rem; cursor: pointer; }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.on { background: var(--accent); color: #04121f; border-color: var(--accent); }
+  .icon-btn.muted { color: var(--bad); }
+  main { padding: 9px 16px 30px; max-width: 1720px; margin: 0 auto; }
+
+  /* ---------- SÂN THI ---------- */
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 12px; align-items: start; }
+  .qcard, .gridcard { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+  .qcard { padding: 12px 16px; box-shadow: 0 14px 34px rgba(0,0,0,.4); }
+  .qmeta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .qtag { font-size: .71rem; font-weight: 900; letter-spacing: 1.1px; color: var(--gold); text-transform: uppercase; }
+  .qnum, .qmode { font-size: .71rem; padding: 2px 8px; border-radius: 99px; }
+  .qnum { color: var(--muted); border: 1px solid var(--line); }
+  .qmode { color: #bae6fd; border: 1px solid rgba(56,189,248,.4); background: rgba(56,189,248,.12); font-weight: 800; }
+  .qtext { font-size: clamp(1.12rem, 1.9vw, 1.62rem); font-weight: 800; line-height: 1.3; letter-spacing: .2px; }
+  .qmath { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; }
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .opt { display: flex; align-items: center; gap: 10px; text-align: left; color: #eef4fb; background: #131f38; border: 2px solid #2a3a5c; border-radius: 12px; padding: 8px 12px; font-size: clamp(.95rem, 1.35vw, 1.18rem); font-weight: 700; }
+  .opt .opt-letter { flex: 0 0 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: #223354; color: #93c5fd; font-weight: 900; font-size: .95em; }
+  .opt.correct { border-color: var(--ok); background: rgba(34,197,94,.22); }
+  .opt.correct .opt-letter { background: var(--ok); color: #04210f; }
+  .opt.dim { opacity: .48; }
+  .opt .opt-mark { margin-left: auto; font-size: .7rem; font-weight: 900; color: #86efac; white-space: nowrap; }
+  .ansbig { margin-top: 10px; display: none; align-items: center; gap: 14px; background: rgba(34,197,94,.16); border: 1px solid var(--ok); border-radius: 14px; padding: 9px 16px; }
+  .ansbig.show { display: flex; flex-wrap: wrap; }
+  .ansbig .lab { font-size: .72rem; letter-spacing: 1.4px; color: #bbf7d0; font-weight: 900; text-transform: uppercase; }
+  .ansbig .val { font-size: clamp(1.3rem, 2.6vw, 2.05rem); font-weight: 900; color: #f0fff5; }
+  .explain { margin-top: 10px; padding: 9px 14px; border-radius: 12px; display: none; background: rgba(56,189,248,.12); border-left: 5px solid var(--accent); font-size: clamp(.88rem, 1.1vw, 1.02rem); line-height: 1.45; color: #e8f5ff; }
+  .explain.show { display: block; }
+  .explain b { color: var(--gold); }
+  .explain .src { margin-top: 3px; color: #a8bcd6; font-size: .85em; font-weight: 700; }
+
+  /* ---------- BÀN CHƠI 40 Ô MÃ SỐ ---------- */
+  .gridcard { margin-top: 10px; padding: 9px 13px 11px; }
+  .grid-head { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; margin-bottom: 7px; }
+  .grid-head .lab { font-size: .71rem; letter-spacing: 1.3px; color: var(--muted); font-weight: 900; text-transform: uppercase; }
+  .grid-head .hint { font-size: .74rem; color: var(--muted); }
+  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 5px; }
+  .seat { border: 1px solid rgba(56,189,248,.35); background: rgba(56,189,248,.13); color: #d5ecfd; border-radius: 8px; padding: 4px 2px; font-size: .78rem; font-weight: 800; cursor: pointer; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.2; font-family: 'Consolas', monospace; }
+  .seat:hover { border-color: var(--accent); }
+  .seat.out { border-color: rgba(239,68,68,.5); background: rgba(239,68,68,.15); color: #93a4bd; text-decoration: line-through; }
+  .seat.watch { border-color: rgba(251,191,36,.55); background: rgba(251,191,36,.15); color: #fde68a; text-decoration: none; }
+  .seat.flash { animation: pop .5s ease; }
+  @keyframes pop { 50% { transform: scale(1.16); } }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 7px; font-size: .73rem; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; }
+
+  /* ---------- ĐỒNG HỒ + ĐIỀU KHIỂN ---------- */
+  .side { display: flex; flex-direction: column; gap: 9px; }
+  .clock, .ctl { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .clock { padding: 9px 12px; text-align: center; }
+  .clock .lab, .ctl .lab { font-size: .7rem; letter-spacing: 1.4px; color: var(--muted); font-weight: 800; }
+  .clock .num { font-size: clamp(1.9rem, 3.8vw, 2.9rem); font-weight: 900; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .clock.danger .num { color: var(--bad); animation: pulse .9s infinite; }
+  .clock.stopped .num { color: var(--muted); }
+  @keyframes pulse { 50% { opacity: .45; transform: scale(1.05); } }
+  .tbar { height: 8px; border-radius: 99px; background: rgba(148,163,184,.18); overflow: hidden; margin-top: 7px; }
+  .tbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width .1s linear; }
+  .clock.danger .tbar i { background: var(--bad); }
+  .ctl { padding: 10px; display: grid; gap: 6px; }
+  .btn { border: 0; border-radius: 10px; padding: 9px 13px; font-size: .92rem; font-weight: 800; cursor: pointer; background: #0284c7; color: #fff; transition: filter .15s ease, transform .1s ease; }
+  .btn:hover { filter: brightness(1.14); }
+  .btn:active { transform: scale(.985); }
+  .btn.gold { background: var(--gold); color: #241a02; }
+  .btn.ok { background: #15803d; }
+  .btn.danger { background: #b91c1c; }
+  .btn.ghost { background: #24344f; color: #dbe6f5; }
+  .btn.small { padding: 7px 9px; font-size: .83rem; }
+  .btn kbd { background: rgba(0,0,0,.28); border-radius: 5px; padding: 1px 5px; font-size: .78em; font-family: inherit; }
+  .ctl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .banner { margin-top: 10px; border-radius: 13px; padding: 9px 16px; text-align: center; background: rgba(2, 6, 23, .74); border: 1px solid var(--line); font-size: clamp(.9rem, 1.5vw, 1.2rem); font-weight: 900; letter-spacing: .4px; color: #cbd5e1; }
+  .banner.good { border-color: var(--ok); color: #bbf7d0; background: rgba(34,197,94,.15); }
+  .banner.bad { border-color: var(--bad); color: #fecaca; background: rgba(239,68,68,.14); }
+  .banner.gold { border-color: var(--gold); color: #fde68a; background: rgba(251,191,36,.15); }
+
+  /* ---------- XẾP HẠNG + ĐÁP ÁN ---------- */
+  .board-panel, .answer-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+  .panel-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .panel-head h2 { font-size: clamp(1.15rem, 2vw, 1.6rem); color: var(--accent); }
+  .panel-head p { color: var(--muted); font-size: .92rem; }
+  .podium { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .pod { background: rgba(2,6,23,.7); border: 1px solid var(--line); border-radius: 15px; padding: 13px 10px; text-align: center; }
+  .pod.first { border-color: var(--gold); background: rgba(251,191,36,.14); }
+  .pod .medal { font-size: 1.5rem; }
+  .pod .nm { font-weight: 900; font-size: 1.08rem; margin-top: 4px; font-family: 'Consolas', monospace; }
+  .pod .pt { color: var(--gold); font-weight: 900; font-size: .86rem; }
+  .rank { display: grid; gap: 9px; }
+  .rank-row { display: grid; grid-template-columns: 58px 110px minmax(120px, 1fr) 130px 120px; align-items: center; gap: 12px; padding: 11px 15px; border-radius: 13px; background: rgba(2,6,23,.6); border: 1px solid var(--line); }
+  .rank-row.first { border-color: var(--gold); background: rgba(251,191,36,.12); }
+  .rank-pos { font-size: 1.4rem; font-weight: 900; color: var(--muted); }
+  .rank-row.first .rank-pos { color: var(--gold); }
+  .rank-name { font-size: clamp(1rem, 1.7vw, 1.3rem); font-weight: 900; font-family: 'Consolas', monospace; }
+  .rank-bar { height: 14px; border-radius: 99px; background: rgba(148,163,184,.16); overflow: hidden; }
+  .rank-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #a78bfa); }
+  .rank-state { font-size: .82rem; font-weight: 900; text-align: right; }
+  .rank-state.alive { color: #86efac; }
+  .rank-state.gone { color: var(--muted); }
+  .answer-panel .ans-round { font-weight: 900; color: var(--gold); margin: 14px 0 7px; letter-spacing: .4px; }
+  .ans-item { padding: 10px 13px; border-radius: 12px; background: rgba(2,6,23,.55); border: 1px solid var(--line); margin-bottom: 7px; }
+  .ans-q { font-weight: 800; font-size: 1.02rem; margin-bottom: 5px; }
+  .ans-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 3px 14px; font-size: .95rem; color: #cbd5e1; }
+  .ans-opts .key { color: #86efac; font-weight: 800; }
+  .ans-ex { margin-top: 5px; font-size: .89rem; color: var(--muted); }
+  .ans-foot { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); color: var(--muted); font-size: .88rem; }
+
+  /* ---------- LỚP PHỦ + BẢNG CHỦ TỌA + TRỢ GIÚP ---------- */
+  .overlay, .help { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(2, 6, 23, .92); }
+  .overlay { z-index: 45; backdrop-filter: blur(6px); }
+  .help { z-index: 55; }
+  .overlay.show, .help.show { display: flex; }
+  .ov-card { max-width: 900px; width: 100%; max-height: 94vh; overflow-y: auto; text-align: center; background: #0c1730; border: 1px solid var(--line); border-radius: 22px; padding: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .ov-kicker { font-size: .82rem; letter-spacing: 2.4px; font-weight: 900; color: var(--gold); text-transform: uppercase; }
+  .ov-card h2 { font-size: clamp(1.6rem, 4vw, 2.7rem); margin: 10px 0 8px; line-height: 1.15; }
+  .ov-sub { color: #cbd5e1; font-size: clamp(.95rem, 1.6vw, 1.2rem); line-height: 1.5; }
+  .ov-rules { display: grid; gap: 8px; margin: 18px auto; text-align: left; max-width: 700px; }
+  .ov-rules div { display: flex; gap: 12px; align-items: baseline; background: rgba(2,6,23,.7); border: 1px solid var(--line); border-radius: 12px; padding: 9px 14px; font-size: .98rem; }
+  .ov-rules b { color: var(--accent); flex: 0 0 168px; }
+  .ov-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(212px, 1fr)); gap: 7px; margin: 16px auto; text-align: left; max-width: 700px; }
+  .keys div { display: flex; gap: 9px; align-items: center; font-size: .9rem; color: #cbd5e1; background: rgba(2,6,23,.6); border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; }
+  .keys span { flex: 1 1 auto; }
+  .host { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 94vw); z-index: 50; background: #0a1428; border-left: 1px solid var(--line); box-shadow: -20px 0 60px rgba(0,0,0,.55); transform: translateX(102%); transition: transform .28s ease; overflow-y: auto; padding: 18px; }
+  .host.show { transform: none; }
+  .host h2 { font-size: 1.1rem; color: var(--accent); margin-bottom: 4px; }
+  .host .sub { font-size: .82rem; color: var(--muted); margin-bottom: 12px; }
+  .host section { margin-bottom: 16px; border-top: 1px dashed var(--line); padding-top: 12px; }
+  .host section > h3 { font-size: .78rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 9px; }
+  .host label { display: block; font-size: .84rem; color: var(--muted); margin: 7px 0 3px; }
+  .host input[type=text], .host input[type=number] { width: 100%; background: #132340; border: 1px solid var(--line); color: var(--txt); border-radius: 9px; padding: 8px 10px; font-size: .98rem; font-family: inherit; }
+  .host input[type=number] { text-align: center; }
+  .hp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .hp-rule { display: grid; grid-template-columns: 92px minmax(0, 1fr) 78px; gap: 7px; align-items: center; margin-bottom: 7px; }
+  .hp-rule .rl { font-size: .82rem; color: #cbd5e1; font-weight: 700; line-height: 1.2; }
+  .hp-head { margin-bottom: 4px; }
+  .hp-head span { font-size: .72rem; color: var(--muted); letter-spacing: .4px; }
+  .hp-log { list-style: none; font-size: .82rem; color: var(--muted); display: grid; gap: 5px; max-height: 140px; overflow-y: auto; }
+  .hp-log li { border-left: 2px solid var(--line); padding-left: 9px; }
+  .hp-close { position: absolute; top: 12px; right: 12px; }
+  .help-card { max-width: 820px; width: 100%; max-height: 90vh; overflow-y: auto; background: #0c1730; border: 1px solid var(--line); border-radius: 20px; padding: 24px 26px; }
+  .help-card h2 { color: var(--accent); font-size: 1.4rem; margin-bottom: 5px; }
+  .help-card h3 { color: var(--gold); font-size: .82rem; letter-spacing: 1.4px; text-transform: uppercase; margin: 18px 0 8px; }
+  .help-card ul { list-style: none; display: grid; gap: 7px; }
+  .help-card ul li { border-left: 3px solid var(--accent); padding-left: 12px; line-height: 1.5; }
+  .help-card ol { padding-left: 22px; line-height: 1.7; }
+  kbd { background: #1e293b; border: 1px solid #334155; border-bottom-width: 2px; border-radius: 6px; padding: 2px 7px; font-family: 'Consolas', monospace; font-size: .88em; color: #7dd3fc; white-space: nowrap; }
+
+  /* ---------- CHẠY CUỐI TRANG + CREDIT ---------- */
+  .ticker { position: fixed; bottom: 20px; left: 0; right: 0; z-index: 15; pointer-events: none; background: rgba(2,6,23,.86); border-top: 1px solid var(--line); padding: 4px 12px; text-align: center; font-size: .79rem; line-height: 1.4; color: #cbd5e1; }
+  .ticker b { color: var(--gold); }
+  .credit { position: fixed; bottom: 4px; left: 0; right: 0; z-index: 15; text-align: center; font-size: .66rem; color: rgba(148,163,184,.7); }
+  #toast { position: fixed; left: 50%; bottom: 66px; transform: translateX(-50%) translateY(14px); z-index: 60; background: var(--gold); color: #241a02; font-weight: 900; padding: 9px 17px; border-radius: 999px; opacity: 0; transition: all .22s ease; pointer-events: none; font-size: .9rem; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (min-width: 1600px) {
+    .qtext { font-size: clamp(1.5rem, 2.1vw, 2.2rem); }
+    .stage { grid-template-columns: minmax(0, 1fr) 320px; }
+    .clock .num { font-size: 3.4rem; }
+  }
+  @media (max-width: 1000px) {
+    .stage { grid-template-columns: minmax(0, 1fr); }
+    .side { flex-direction: row; flex-wrap: wrap; }
+    .clock, .ctl { flex: 1 1 260px; }
+    .rank-row { grid-template-columns: 46px 92px minmax(0, 1fr) 100px; }
+    .rank-bar { display: none; }
+    .podium { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    header { padding: 8px 11px; gap: 7px; }
+    main { padding: 9px 10px 52px; }
+    .brand p, .rank-bar { display: none; }
+    .tabs button { padding: 6px 8px; font-size: .76rem; }
+    .icon-btn { width: 30px; height: 30px; }
+    .opts { grid-template-columns: minmax(0, 1fr); }
+    .players { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); }
+    .rank-row { grid-template-columns: 34px 76px minmax(0, 1fr) 76px; gap: 8px; padding: 9px 11px; }
+    .ov-rules b { flex-basis: 100%; }
+    .gridcard, .qcard { padding: 11px 12px; }
+  }
+  @media (max-height: 640px) { .qtext { font-size: 1.15rem; } .clock .num { font-size: 2rem; } .gridcard { padding: 7px 10px; } }
+
+  /* ---------- PHIẾU IN (mất điện, mất mạng) ---------- */
+  #print-sheet { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 15mm 14mm; }
+    body { background: #fff !important; color: #000 !important; }
+    body > *:not(#print-sheet) { display: none !important; }
+    #print-sheet { display: block !important; font-family: 'Times New Roman', serif; font-size: 12pt; color: #000; }
+    .pr-title { font-size: 17pt; font-weight: bold; text-align: center; }
+    .pr-sub { text-align: center; margin: 4px 0 10px; font-size: 11.5pt; }
+    .pr-line { border-top: 1.4pt solid #000; margin: 8px 0 12px; }
+    .pr-meta { font-size: 10.5pt; margin-bottom: 10px; }
+    .pr-round { font-weight: bold; margin: 13px 0 5px; text-transform: uppercase; font-size: 12pt; page-break-after: avoid; }
+    .pr-q { margin: 0 0 8px 0; page-break-inside: avoid; }
+    .pr-qt { font-weight: bold; }
+    .pr-opts { margin: 2px 0 2px 22px; }
+    .pr-opt { margin-bottom: 1px; }
+    .pr-ans { font-size: 9.5pt; color: #14532d; }
+    .pr-note { margin-top: 10px; font-size: 9.5pt; }
+    .pr-foot { margin-top: 8px; font-size: 9pt; border-top: .6pt solid #999; padding-top: 5px; }
+    .pr-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2mm; margin: 4mm 0 2mm; page-break-inside: avoid; }
+    .pr-cell { border: .7pt solid #000; padding: 2mm 1mm; font-size: 8.5pt; text-align: center; }
+    .pr-sec { font-weight: bold; margin: 10px 0 4px; page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="brand-title">RUNG CHUÔNG VÀNG — TOÁN 8</h1>
+      <p id="brand-sub">Ôn tập học kì I</p>
+    </div>
+    <span class="round-chip" id="round-chip">Chặng 1 • Nhận biết</span>
+    <span class="alive-chip" id="alive-chip">Còn lại: 40 người</span>
+    <span class="spacer"></span>
+    <div class="tabs">
+      <button id="nav-play" class="on">Sân thi</button>
+      <button id="nav-board">Xếp hạng</button>
+      <button id="nav-answer">Đáp án</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="btn-print" title="In phiếu dự phòng (P)">🖨</button>
+      <button class="icon-btn" id="btn-sound" title="Bật/tắt âm thanh (M)">🔊</button>
+      <button class="icon-btn" id="btn-full" title="Toàn màn hình (F)">⛶</button>
+      <button class="icon-btn" id="btn-help" title="Trợ giúp (?)">?</button>
+      <button class="icon-btn" id="btn-host" title="Bảng chủ tọa (H)">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ MÀN HÌNH SÂN THI ============ -->
+    <section id="view-play">
+      <div class="stage">
+        <div>
+          <div class="qcard">
+            <div class="qmeta">
+              <span class="qtag" id="q-tag"></span>
+              <span class="qnum" id="q-num"></span>
+              <span class="qmode" id="q-mode"></span>
+            </div>
+            <p class="qtext qmath" id="q-text"></p>
+            <div class="opts" id="options"></div>
+            <div class="ansbig qmath" id="ans-big"></div>
+            <div class="explain qmath" id="explain"></div>
+          </div>
+          <div class="gridcard">
+            <div class="grid-head">
+              <span class="lab">Bàn chơi</span>
+              <span class="hint" id="grid-hint">Chạm ô mã số để đánh dấu bạn đã dừng • chuột phải: đang xem lại</span>
+            </div>
+            <div class="players" id="player-grid"></div>
+            <div class="legend">
+              <span><i style="background:rgba(56,189,248,.55)"></i>còn chơi</span>
+              <span><i style="background:rgba(239,68,68,.55)"></i>đã dừng</span>
+              <span><i style="background:rgba(251,191,36,.6)"></i>đang xem lại</span>
+            </div>
+            <div class="ctl-row" style="margin-top:8px">
+              <button class="btn ghost small" id="g-batch-down">Loạt −1</button>
+              <button class="btn ghost small" id="g-batch-up">Loạt +1</button>
+            </div>
+            <button class="btn ghost small" id="g-nobody" style="width:100%;margin-top:6px">Không ai sai</button>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="clock" id="clock">
+            <div class="lab">ĐỒNG HỒ</div>
+            <div class="num" id="timer-num">20</div>
+            <div class="tbar"><i id="timer-fill"></i></div>
+          </div>
+          <div class="ctl">
+            <div class="lab">ĐIỀU KHIỂN</div>
+            <button class="btn" id="ctl-open">Ra câu hỏi <kbd>SPACE</kbd></button>
+            <button class="btn gold" id="ctl-reveal">Lộ đáp án <kbd>ENTER</kbd></button>
+            <button class="btn ok" id="ctl-next">Câu tiếp theo <kbd>N</kbd></button>
+            <div class="ctl-row">
+              <button class="btn ghost small" id="ctl-skip">Bỏ câu</button>
+              <button class="btn ghost small" id="ctl-auto">Tự đánh dấu <kbd>S</kbd></button>
+            </div>
+            <div class="ctl-row">
+              <button class="btn ghost small" id="ctl-board">Xếp hạng <kbd>K</kbd></button>
+              <button class="btn ghost small" id="ctl-print">In phiếu</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <div class="banner" id="banner"></div>
+    </section>
+
+    <!-- ============ MÀN HÌNH XẾP HẠNG ============ -->
+    <section id="view-board" class="hidden">
+      <div class="board-panel">
+        <div class="panel-head">
+          <h2>BẢNG XẾP HẠNG — AI CÒN ĐỨNG?</h2>
+          <p id="rank-context"></p>
+        </div>
+        <div class="podium" id="podium"></div>
+        <div class="rank" id="rank-list"></div>
+        <div class="banner gold" id="rank-note"></div>
+      </div>
+    </section>
+
+    <!-- ============ MÀN HÌNH ĐÁP ÁN ============ -->
+    <section id="view-answer" class="hidden">
+      <div class="answer-panel">
+        <div class="panel-head">
+          <h2>ĐÁP ÁN &amp; LỜI GIẢI — CHỈ GIÁO VIÊN</h2>
+          <p>Dùng khi cần đối chiếu nhanh hoặc khi nhờ đồng nghiệp chủ trì trận thi.</p>
+        </div>
+        <div id="answer-list"></div>
+        <div class="ans-foot" id="ans-foot"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ LỚP PHỦ ============ -->
+  <div class="overlay" id="overlay">
+    <div class="ov-card">
+      <div class="ov-kicker" id="ov-kicker">SẴN SÀNG</div>
+      <h2 id="ov-title">RUNG CHUÔNG VÀNG</h2>
+      <p class="ov-sub" id="ov-sub"></p>
+      <div class="ov-rules" id="ov-rules"></div>
+      <div class="keys" id="ov-keys"></div>
+      <div class="ov-actions">
+        <button class="btn" id="ov-start">Bắt đầu chặng 1</button>
+        <button class="btn ok" id="ov-next">Tiếp tục</button>
+        <button class="btn ghost" id="ov-print">In phiếu dự phòng</button>
+        <button class="btn ghost" id="ov-again">Chơi lại từ đầu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BẢNG CHỦ TỌA ============ -->
+  <aside class="host" id="host-panel" aria-label="Bảng điều khiển của chủ tọa">
+    <button class="icon-btn hp-close" id="hp-close">✕</button>
+    <h2>Chủ tọa điều khiển</h2>
+    <p class="sub">Số ghế, thời gian từng chặng và xử lý tình huống ngoài dự kiến.</p>
+
+    <section>
+      <h3>Bàn chơi</h3>
+      <label for="hp-seats">Số lượng người chơi (mã HS01, HS02, …)</label>
+      <input type="number" id="hp-seats" min="4" max="60" step="1" />
+      <label for="hp-batch">Kích thước một "loạt" (nút Loạt ±1)</label>
+      <input type="number" id="hp-batch" min="1" max="10" step="1" />
+      <div class="hp-row" style="margin-top:8px">
+        <button class="btn ghost small" id="hp-minus">−1 người</button>
+        <button class="btn ghost small" id="hp-plus">+1 người</button>
+        <button class="btn ghost small" id="hp-clear">Hồi sinh hết</button>
+      </div>
+      <p class="sub" style="margin-top:6px">Không lưu họ tên thật — chỉ dùng mã ẩn danh theo Luật 91/2025/QH15.</p>
+    </section>
+
+    <section>
+      <h3>Thời gian từng chặng</h3>
+      <div class="hp-rule hp-head"><span>Chặng</span><span>Mục tiêu sư phạm</span><span>Giây/câu</span></div>
+      <div id="hp-rules"></div>
+    </section>
+
+    <section>
+      <h3>Câu hỏi</h3>
+      <div class="hp-row">
+        <button class="btn ghost small" id="hp-skip">Bỏ câu này</button>
+        <button class="btn ghost small" id="hp-jump">Nhảy chặng</button>
+        <button class="btn ghost small" id="hp-end">Về đích</button>
+      </div>
+      <p class="sub" style="margin-top:6px">"Nhảy chặng" đưa ngay tới câu đầu của chặng kế tiếp; "Về đích" chốt bảng xếp hạng.</p>
+    </section>
+
+    <section>
+      <h3>Phiếu in dự phòng</h3>
+      <button class="btn ghost small" id="hp-print-key" style="width:100%">Đang BẬT — phiếu in kèm đáp án</button>
+      <button class="btn ghost small" id="hp-print-now" style="width:100%;margin-top:7px">In ngay (phím P)</button>
+      <p class="sub" style="margin-top:7px">Tắt đáp án rồi in để phát cho học sinh làm phiếu kiểm tra 10 phút.</p>
+    </section>
+
+    <section>
+      <h3>Khác</h3>
+      <div class="hp-row">
+        <button class="btn ghost small" id="hp-mute">Tắt tiếng</button>
+        <button class="btn ghost small" id="hp-help">Trợ giúp</button>
+        <button class="btn danger small" id="hp-reset">Chơi lại</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Nhật ký thao tác</h3>
+      <ul class="hp-log" id="hp-log"></ul>
+    </section>
+  </aside>
+
+  <!-- ============ TRỢ GIÚP ============ -->
+  <div class="help" id="help-modal">
+    <div class="help-card">
+      <h2>Cách tổ chức trận Rung chuông vàng</h2>
+      <p style="color:#9fb2cc">Chặng 1 Nhận biết 10 câu • Chặng 2 Thông hiểu 6 câu • Chặng 3 Vận dụng 4 câu — tổng ~25 phút, rút gọn còn 12 phút bằng cách bớt câu trong bảng chủ tọa.</p>
+      <h3>Phím tắt cho chủ tọa</h3>
+      <ul>
+        <li><kbd>SPACE</kbd> bắt đầu / ra câu hỏi — đồng hồ tự chạy</li>
+        <li><kbd>ENTER</kbd> lộ đáp án và lời giải — ở câu cuối sẽ ngân <b>hồi chuông vàng</b></li>
+        <li><kbd>N</kbd> câu tiếp theo — <kbd>S</kbd> bật/tắt tự đánh dấu một người sai — <kbd>+</kbd> <kbd>−</kbd> tăng giảm người còn chơi</li>
+        <li><kbd>H</kbd> bảng chủ tọa — <kbd>K</kbd> màn xếp hạng — <kbd>P</kbd> in phiếu</li>
+        <li><kbd>M</kbd> tắt tiếng — <kbd>F</kbd> toàn màn hình — <kbd>ESC</kbd> đóng bảng phụ — <kbd>?</kbd> trợ giúp</li>
+      </ul>
+      <h3>Kịch bản trên lớp</h3>
+      <ol>
+        <li>Mỗi học sinh giữ một thẻ A/B/C/D và một bảng con. Chủ tọa cầm chuột, chiếu toàn màn hình.</li>
+        <li>Nhấn <kbd>SPACE</kbd> ra câu hỏi. Hết giờ hoặc <kbd>ENTER</kbd>: cả lớp giơ thẻ / giơ bảng con.</li>
+        <li>Bạn nào sai ngồi xuống. Chủ tọa chạm ô mã số của bạn vừa ngồi để ghi nhận (chuột phải nếu bạn đó xin ở lại xem lại).</li>
+        <li>Sau câu 20: chạm <kbd>ENTER</kbd> để ngân hồi chuông vàng, mở <kbd>K</kbd> xướng tên 5 mã số còn đứng cuối cùng.</li>
+        <li>2 phút chốt lại: đọc hộp "Chuẩn sách giáo khoa" cho 3 câu cả lớp sai nhiều nhất.</li>
+      </ol>
+      <h3>Đổi sang bài khác</h3>
+      <p>Mở tệp này bằng VS Code / Notepad, tìm khối <b>SHOW_CONFIG</b> ở đầu tệp rồi thay bộ câu hỏi —
+        hoặc nhờ Thư ký số: <i>"Lấy mẫu trò chơi Rung chuông vàng Toán 8, thay bộ câu hỏi sang bài <b>[tên bài]</b> lớp <b>[khối]</b>, giữ nguyên mọi thứ khác."</i></p>
+      <h3>Trang nguồn của câu hỏi</h3>
+      <p>Mỗi câu có trường <code>srcPage</code>. Khi để trống, màn hình ghi "nguồn: giáo viên tự bổ sung" — thầy/cô điền số trang SGK đang dùng (Kết nối tri thức, Cánh diều hay Chân trời sáng tạo đều khác nhau) để phiếu in thêm phần trích dẫn.</p>
+      <h3>Nếu mất điện / mất mạng</h3>
+      <p>Bấm <kbd>P</kbd> để in phiếu: đề + ô ghi đáp án + bảng theo dõi HS01…HS40 ra A4. Tệp chạy 100% ngoại tuyến, không cần mạng.</p>
+      <div class="ov-actions" style="margin-top:20px"><button class="btn" id="help-close">Đã hiểu</button></div>
+    </div>
+  </div>
+
+  <div class="ticker" id="ticker-bar"></div>
+  <div class="credit">Mẫu trò chơi Rung chuông vàng — Thư ký số toàn năng • 1 tệp HTML, chạy 100% ngoại tuyến, không cần mạng • Câu hỏi soạn theo SGK Toán 8, giáo viên kiểm duyệt</div>
+  <div id="toast"></div>
+
+  <!-- ============ PHIẾU IN DỰ PHÒNG ============ -->
+  <div id="print-sheet"></div>
+
+  <script>
+    // =========================================================================
+    // KHU VỰC DỄ CHỈNH SỬA CHO GIÁO VIÊN / AI — THAY BỘ CÂU HỎI & LUẬT CHƠI TẠI ĐÂY
+    // Không cần biết lập trình: chỉ sửa phần nằm trong dấu " ", giữ nguyên dấu phẩy
+    // answer = đúng 100% chuỗi với một phương án (nếu có options) hoặc đáp án tự luận
+    // srcPage để trống "" -> màn hình tự hiển thị "giáo viên tự bổ sung"
+    // =========================================================================
+    const SHOW_CONFIG = {
+      title: "RUNG CHUÔNG VÀNG — TOÁN 8",
+      subject: "Toán 8",
+      topic: "Ôn tập học kì I • Hằng đẳng thức đáng nhớ & phân tích đa thức thành nhân tử",
+      sourceNote: "Câu hỏi soạn theo yêu cầu cần đạt môn Toán lớp 8, mạch Hằng đẳng thức đáng nhớ; có hỗ trợ của AI và giáo viên kiểm duyệt, trích dẫn nguồn theo chuẩn TASL.",
+      seats: 40,
+      rounds: [
+        {
+          id: 1, name: "Nhận biết", seconds: 20, level: 1,
+          goal: "Thuộc lòng 7 hằng đẳng thức đáng nhớ — ai do dự quá 20 giây sẽ ngồi xuống.",
+          questions: [
+            { q: "(a + b)² bằng biểu thức nào?", options: ["a² + b²", "a² + 2ab + b²", "a² − 2ab + b²", "2(a + b)"],
+              answer: "a² + 2ab + b²", level: 1, srcPage: "",
+              explain: "Bình phương của một tổng: (a + b)² = a² + 2ab + b². Lỗi hay gặp nhất là quên mất hạng tử 2ab." },
+            { q: "(a − b)² bằng biểu thức nào?", options: ["a² − b²", "a² + 2ab + b²", "a² − 2ab + b²", "a² + b²"],
+              answer: "a² − 2ab + b²", level: 1, srcPage: "",
+              explain: "Bình phương của một hiệu: (a − b)² = a² − 2ab + b². Chú ý phân biệt với hiệu hai bình phương a² − b²." },
+            { q: "a² − b² bằng biểu thức nào?", options: ["(a − b)²", "(a + b)(a − b)", "(a + b)²", "(a − b)(a + b)²"],
+              answer: "(a + b)(a − b)", level: 1, srcPage: "",
+              explain: "Hiệu hai bình phương: a² − b² = (a + b)(a − b). Đây chính là hằng đẳng thức dùng để phân tích đa thức thành nhân tử." },
+            { q: "(a + b)³ bằng biểu thức nào?", options: ["a³ + b³", "a³ + 3a²b + b³", "a³ + 3a²b + 3ab² + b³", "3a²b + 3ab²"],
+              answer: "a³ + 3a²b + 3ab² + b³", level: 1, srcPage: "",
+              explain: "Lập phương của một tổng: (a + b)³ = a³ + 3a²b + 3ab² + b³, khai triển đủ bốn hạng tử và toàn dấu cộng." },
+            { q: "(a − b)³ bằng biểu thức nào?", options: ["a³ − b³", "a³ − 3a²b + 3ab² − b³", "a³ − 3ab² + b³", "a³ − 3a²b − 3ab² − b³"],
+              answer: "a³ − 3a²b + 3ab² − b³", level: 1, srcPage: "",
+              explain: "Lập phương của một hiệu: dấu luân phiên cộng − trừ − cộng − trừ, hạng tử cuối luôn là −b³." },
+            { q: "a³ + b³ bằng biểu thức nào?", options: ["(a + b)(a² − ab + b²)", "(a + b)(a² + ab + b²)", "(a + b)(a² − b²)", "(a − b)(a² + ab + b²)"],
+              answer: "(a + b)(a² − ab + b²)", level: 1, srcPage: "",
+              explain: "Tổng hai lập phương: a³ + b³ = (a + b)(a² − ab + b²). Nhân ra thì hai hạng tử trung gian triệt tiêu nhau." },
+            { q: "a³ − b³ bằng biểu thức nào?", options: ["(a − b)(a² − ab + b²)", "(a − b)(a² + ab + b²)", "(a − b)(a² + b²)", "(a + b)(a² − ab + b²)"],
+              answer: "(a − b)(a² + ab + b²)", level: 1, srcPage: "",
+              explain: "Hiệu hai lập phương: a³ − b³ = (a − b)(a² + ab + b²). Nhân ra được a³ + a²b + ab² − a²b − ab² − b³ = a³ − b³." },
+            { q: "Khai triển (2x − 1)².", answer: "4x² − 4x + 1", level: 1, srcPage: "",
+              explain: "Áp dụng (A − B)² = A² − 2AB + B² với A = 2x, B = 1: (2x)² − 2·(2x)·1 + 1² = 4x² − 4x + 1." },
+            { q: "Viết x² + 6x + 9 dưới dạng bình phương một tổng.", answer: "(x + 3)²", level: 1, srcPage: "",
+              explain: "Vì 9 = 3² và 6x = 2·x·3 nên x² + 6x + 9 = x² + 2·x·3 + 3² = (x + 3)² — ngược của hằng đẳng thức bình phương một tổng." },
+            { q: "Biểu thức 8x³ − 1 viết được dưới dạng hiệu hai lập phương nào?", options: ["(2x)³ − 1³", "(2x)³ − 3³", "(8x)³ − 1³", "8(x³ − 1)³"],
+              answer: "(2x)³ − 1³", level: 1, srcPage: "",
+              explain: "Vì (2x)³ = 8x³ và 1³ = 1 nên 8x³ − 1 = (2x)³ − 1³, từ đó phân tích tiếp được thành (2x − 1)(4x² + 2x + 1)." }
+          ]
+        },
+        {
+          id: 2, name: "Thông hiểu", seconds: 25, level: 2,
+          goal: "Nhận ra hằng đẳng thức bên trong một đa thức cụ thể rồi phân tích hoặc tính nhanh.",
+          questions: [
+            { q: "Phân tích đa thức x³ − 8 thành nhân tử.", answer: "(x − 2)(x² + 2x + 4)", level: 2, srcPage: "",
+              explain: "Viết 8 = 2³ rồi dùng a³ − b³ = (a − b)(a² + ab + b²): x³ − 2³ = (x − 2)(x² + 2x + 4). Kiểm tra: nhân ra đúng x³ − 8." },
+            { q: "Phân tích đa thức x² − y² + 5x − 5y thành nhân tử.", answer: "(x − y)(x + y + 5)", level: 2, srcPage: "",
+              explain: "Nhóm (x² − y²) + (5x − 5y) = (x + y)(x − y) + 5(x − y), đặt nhân tử chung (x − y) được (x − y)(x + y + 5)." },
+            { q: "Giá trị của biểu thức x² + 4x + 4 tại x = 98 là bao nhiêu?", options: ["9 604", "9 800", "10 000", "10 404"],
+              answer: "10 000", level: 2, srcPage: "",
+              explain: "x² + 4x + 4 = (x + 2)², tại x = 98 ta có 100² = 10 000. Đáp án 9 604 chính là 98² — bẫy quen thuộc của học sinh." },
+            { q: "Tính nhanh 101² − 99².", answer: "400", level: 2, srcPage: "",
+              explain: "Dùng hiệu hai bình phương: 101² − 99² = (101 + 99)(101 − 99) = 200 · 2 = 400, không cần bình phương từng số." },
+            { q: "Phân tích đa thức −4x² + 12xy − 9y² thành nhân tử.", answer: "−(2x − 3y)²", level: 2, srcPage: "",
+              explain: "Đặt dấu trừ ra ngoài: −(4x² − 12xy + 9y²) = −((2x)² − 2·(2x)·(3y) + (3y)²) = −(2x − 3y)²." },
+            { q: "Đa thức x² − 6x + m là bình phương của một hiệu khi m bằng bao nhiêu?", options: ["3", "6", "9", "36"],
+              answer: "9", level: 2, srcPage: "",
+              explain: "So với (x − a)² = x² − 2ax + a² thì 2a = 6 nên a = 3, do đó m = a² = 9. Kiểm tra: (x − 3)² = x² − 6x + 9." }
+          ]
+        },
+        {
+          id: 3, name: "Vận dụng", seconds: 30, level: 3,
+          goal: "Dùng hằng đẳng thức để tính toán, tìm x và chứng minh — câu cuối ngân hồi chuông vàng.",
+          questions: [
+            { q: "Tính giá trị của x² − y² biết x + y = 5 và x − y = 2.", answer: "10", level: 3, srcPage: "",
+              explain: "Không cần tìm riêng x, y: x² − y² = (x + y)(x − y) = 5 · 2 = 10. Đây là ứng dụng trực tiếp hiệu hai bình phương." },
+            { q: "Tìm x, biết (x − 3)² − (x + 1)(x − 1) = 4.", answer: "x = 1", level: 3, srcPage: "",
+              explain: "Khai triển: (x² − 6x + 9) − (x² − 1) = −6x + 10 = 4, suy ra x = 1. Thử lại: (−2)² − 2·0 = 4, đúng." },
+            { q: "Với n là số nguyên, (n + 2)² − n² bằng biểu thức nào để thấy ngay kết quả chia hết cho 4?", answer: "4(n + 1)", level: 3, srcPage: "",
+              explain: "Dùng hiệu hai bình phương: (n + 2 − n)(n + 2 + n) = 2(2n + 2) = 4(n + 1), luôn chia hết cho 4 với mọi số nguyên n." },
+            { q: "Tính nhanh A = 100² − 99² + 98² − 97² + … + 2² − 1².", answer: "5 050", level: 3, srcPage: "",
+              explain: "Ghép từng cặp: (2k)² − (2k−1)² = 4k − 1. Tổng 50 cặp bằng 4·(1 + 2 + … + 50) − 50 = 4·1275 − 50 = 5 050." }
+          ]
+        }
+      ]
+    };
+    // =========================================================================
+    // Hết khu vực dễ chỉnh sửa — phía dưới là máy trò chơi, thầy/cô không cần sửa
+    // =========================================================================
+    const CFG = SHOW_CONFIG;
+    const $ = (id) => document.getElementById(id);
+    const LETTERS = "ABCDEFGH";
+    const state = {
+      view: "play",                 // play | board | answer
+      phase: "intro",               // intro | ready | reveal | tally | final
+      roundIdx: 0, qIdx: 0,
+      seats: [],                    // { code, st: "in" | "out" | "watch", outAt: null | số câu đã đứng }
+      timeLeft: 0, timeTotal: 0, timerId: null, lastWhole: 0,
+      autoMark: false, bellRung: false, skipped: 0, batch: 5,
+      muted: false, answerKey: true, log: []
+    };
+
+    // ---------- TIỆN ÍCH ----------
+    const R = () => CFG.rounds[state.roundIdx] || CFG.rounds[0];
+    const Q = () => R().questions[state.qIdx] || R().questions[0];
+    const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
+    const seatCode = (i) => "HS" + pad2(i + 1);
+    const totalQuestions = () => CFG.rounds.reduce((s, r) => s + r.questions.length, 0);
+    const globalNumber = () => {
+      let n = 0;
+      for (let i = 0; i < state.roundIdx; i++) n += CFG.rounds[i].questions.length;
+      return n + state.qIdx + 1;
+    };
+    const lastQuestionOverall = () => state.roundIdx + 1 >= CFG.rounds.length && state.qIdx + 1 >= R().questions.length;
+    const survivors = () => state.seats.filter((s) => s.st === "in").length;
+    const isOptionQ = (q) => Array.isArray(q.options) && q.options.length > 0;
+    // Tìm chỉ số phương án đúng; nếu thầy/cô sửa answer lệch khỏi options thì trả -1 để không bao giờ tô nhầm
+    function correctIndex(q) {
+      if (!isOptionQ(q)) return -1;
+      return q.options.indexOf(q.answer);
+    }
+    function srcLabel(q) {
+      return q.srcPage ? "Nguồn: trang " + q.srcPage + ", SGK " + CFG.subject + " tập 1" : "nguồn: giáo viên tự bổ sung";
+    }
+    function el(tag, cls, text) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function log(msg) { state.log.unshift(msg); state.log = state.log.slice(0, 9); }
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._h);
+      t._h = setTimeout(() => t.classList.remove("show"), 1900);
+    }
+    function buildSeats(n) {
+      const target = Math.min(60, Math.max(4, Math.round(n) || 40));
+      const next = [];
+      for (let i = 0; i < target; i++) {
+        const old = state.seats[i];
+        next.push(old || { code: seatCode(i), st: "in", outAt: null });
+      }
+      state.seats = next;
+      CFG.seats = target;
+    }
+
+    // ---------- ÂM THANH TỰ SINH (không dùng tệp mp3 nên chạy ngoại tuyến tuyệt đối) ----------
+    // Tiếng đầu tiên chỉ được phát sau một thao tác thật của người dùng (click / phím)
+    let actx = null;
+    function unlockAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!actx) actx = new Ctx();
+        if (actx.state === "suspended") actx.resume();
+      } catch (e) { /* trình duyệt chặn audio thì bỏ qua, không hỏng trận thi */ }
+    }
+    function tone(freq, start, dur, type, vol) {
+      if (!actx) return;
+      try {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type || "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, actx.currentTime + start);
+        g.gain.exponentialRampToValueAtTime(vol || 0.16, actx.currentTime + start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + start + dur);
+        o.connect(g); g.connect(actx.destination);
+        o.start(actx.currentTime + start); o.stop(actx.currentTime + start + dur + 0.04);
+      } catch (e) { /* bỏ qua */ }
+    }
+    function beep(kind) {
+      if (state.muted) return;
+      unlockAudio();
+      if (kind === "tick") tone(1500, 0, 0.06, "triangle", 0.1);
+      else if (kind === "open") tone(520, 0, 0.11, "triangle", 0.12);
+      else if (kind === "ok") { tone(660, 0, 0.13); tone(880, 0.12, 0.13); tone(1320, 0.24, 0.3); }
+      else if (kind === "bad") { tone(300, 0, 0.22, "sawtooth", 0.12); tone(190, 0.2, 0.32, "sawtooth", 0.12); }
+      else if (kind === "sit") tone(240, 0, 0.16, "square", 0.1);
+      else if (kind === "end") { tone(523, 0, 0.16); tone(659, 0.15, 0.16); tone(784, 0.3, 0.16); tone(1046, 0.45, 0.5); }
+      else if (kind === "bell") bell();
+    }
+    // Hồi chuông vàng: hai dao động lệch nhau một chút + đuôi suy giảm dài
+    function bell() {
+      if (state.muted) return;
+      unlockAudio();
+      [[880, 0], [884, 0], [1320, 0.02], [1760, 0.05]].forEach(([f, d]) => tone(f, d, 2.6, "sine", 0.13));
+      tone(440, 0, 2.2, "triangle", 0.07);
+      tone(880, 0.9, 1.9, "sine", 0.09);
+      tone(884, 0.95, 1.9, "sine", 0.08);
+    }
+
+    // ---------- ĐỒNG HỒ ----------
+    function startTimer() {
+      stopTimer();
+      const sec = Math.max(1, Math.round(Number(R().seconds) || 20));
+      state.timeTotal = sec; state.timeLeft = sec; state.lastWhole = sec;
+      state.timerId = setInterval(() => {
+        state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(2));
+        const whole = Math.ceil(state.timeLeft);
+        if (whole !== state.lastWhole) { state.lastWhole = whole; if (whole <= 5 && whole > 0) beep("tick"); }
+        renderClock();
+        if (state.timeLeft <= 0) { stopTimer(); reveal(); toast("Hết giờ — các bạn sai đã ngồi xuống"); }
+      }, 100);
+    }
+    function stopTimer() { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+    function renderClock() {
+      const running = state.phase === "ready", pct = state.timeTotal ? (state.timeLeft / state.timeTotal) * 100 : 100;
+      $("timer-fill").style.width = pct.toFixed(1) + "%";
+      $("timer-num").textContent = running ? Math.ceil(state.timeLeft) : R().seconds;
+      $("clock").classList.toggle("danger", running && state.timeLeft <= 5);
+      $("clock").classList.toggle("stopped", !running);
+    }
+
+    // ---------- BÀN CHƠI 40 Ô MÃ SỐ ----------
+    function renderPlayers() {
+      const box = $("player-grid");
+      box.replaceChildren();
+      state.seats.forEach((s, i) => {
+        const b = el("button", "seat", s.code);
+        if (s.st === "out") b.classList.add("out");
+        if (s.st === "watch") b.classList.add("watch");
+        b.title = s.code + " — " + (s.st === "in" ? "còn chơi" : s.st === "out" ? "đã dừng sau câu " + s.outAt : "đang xem lại");
+        b.onclick = () => toggleSeat(i, "left");
+        b.oncontextmenu = (e) => { e.preventDefault(); toggleSeat(i, "right"); };
+        box.appendChild(b);
+      });
+      const alive = survivors(), chip = $("alive-chip");
+      chip.textContent = "Còn lại: " + alive + " người";
+      chip.classList.toggle("low", alive <= 5);
+      $("grid-hint").textContent = "Chạm ô mã số để đánh dấu bạn đã dừng • chuột phải: đang xem lại • tự đánh dấu: " + (state.autoMark ? "BẬT" : "TẮT");
+    }
+    function flashSeat(i) {
+      const node = $("player-grid").children[i];
+      if (!node) return;
+      node.classList.remove("flash"); void node.offsetWidth; node.classList.add("flash");
+    }
+    function toggleSeat(i, side) {
+      const s = state.seats[i];
+      if (!s) return;
+      if (side === "right") {
+        s.st = s.st === "watch" ? "in" : "watch";
+        if (s.st === "watch") s.outAt = globalNumber();
+        log(s.code + " chuyển sang " + (s.st === "watch" ? "đang xem lại" : "còn chơi"));
+      } else if (s.st === "in") {
+        s.st = "out"; s.outAt = globalNumber(); beep("sit"); log(s.code + " dừng ở câu " + s.outAt);
+      } else { s.st = "in"; s.outAt = null; log("Cho " + s.code + " đứng lên lại"); }
+      renderPlayers();
+      if (state.view === "board") renderRank();
+      renderBanner();
+    }
+    // markOut("HS07") / markOut(6) / markOut() -> trả về mã số vừa ngồi, hoặc null
+    function markOut(id) {
+      let idx = -1;
+      if (id === undefined || id === null) idx = state.seats.findIndex((s) => s.st === "in");
+      else if (typeof id === "number") idx = id;
+      else idx = state.seats.findIndex((s) => s.code === String(id).toUpperCase());
+      const s = state.seats[idx];
+      if (!s || s.st === "out") return null;
+      s.st = "out"; s.outAt = globalNumber();
+      renderPlayers(); flashSeat(idx);
+      return s.code;
+    }
+    function bringBack(n) {
+      let done = 0;
+      for (let i = state.seats.length - 1; i >= 0 && done < n; i--) {
+        if (state.seats[i].st !== "in") { state.seats[i].st = "in"; state.seats[i].outAt = null; done++; flashSeat(i); }
+      }
+      renderPlayers();
+      return done;
+    }
+    function setSurvivors(n) {
+      const target = Math.max(0, Math.min(state.seats.length, Math.round(Number(n)))), now = survivors();
+      if (target < now) for (let k = 0; k < now - target; k++) markOut();
+      else if (target > now) bringBack(target - now);
+      renderPlayers();
+      return survivors();
+    }
+    function batchOut(dir) {
+      const size = Math.max(1, Math.round(Number(state.batch) || 5));
+      if (dir < 0) {
+        let c = 0;
+        for (let k = 0; k < size; k++) if (markOut()) c++;
+        if (c) { beep("bad"); log("Cho dừng " + c + " bạn (1 loạt)"); } else toast("Hết người chơi để đánh dấu");
+      } else {
+        const c = bringBack(size);
+        if (c) log("Cho đứng lên " + c + " bạn (1 loạt)"); else toast("Chưa có ai dừng");
+      }
+      renderBanner(); renderTicker();
+      if (state.view === "board") renderRank();
+    }
+
+    // ---------- NỘI DUNG CÂU HỎI ----------
+    function renderStage() {
+      const r = R(), q = Q(), ci = correctIndex(q), opt = isOptionQ(q);
+      const revealed = state.phase === "reveal" || state.phase === "tally" || state.phase === "final";
+      const hidden = state.phase === "intro";
+      $("q-tag").textContent = "Chặng " + r.id + " • " + r.name + " • Mức " + (q.level || r.level);
+      $("q-num").textContent = hidden ? "" : "Câu " + (state.qIdx + 1) + "/" + r.questions.length + " (cả trận: câu " + globalNumber() + "/" + totalQuestions() + ")";
+      $("q-mode").textContent = hidden ? "" : (opt ? "Trắc nghiệm — giơ thẻ A/B/C/D" : "Tự luận ngắn — viết bảng con");
+      $("q-text").textContent = hidden ? "Câu hỏi sẽ xuất hiện khi chủ tọa ra hiệu lệnh" : q.q;
+      const list = $("options");
+      list.replaceChildren();
+      if (!hidden && opt) q.options.forEach((o, k) => {
+        const row = el("div", "opt qmath");
+        row.appendChild(el("span", "opt-letter", LETTERS[k]));
+        row.appendChild(el("span", null, o));
+        if (revealed) {
+          if (k === ci) { row.classList.add("correct"); row.appendChild(el("span", "opt-mark", "ĐÚNG")); }
+          else row.classList.add("dim");
+        }
+        list.appendChild(row);
+      });
+      if (!hidden && opt && ci < 0) log("Cảnh báo: answer của câu " + globalNumber() + " không khớp phương án nào");
+      const big = $("ans-big");
+      big.replaceChildren();
+      big.classList.toggle("show", revealed && !opt);
+      if (revealed && !opt) { big.appendChild(el("span", "lab", "Đáp án")); big.appendChild(el("span", "val", q.answer)); }
+      const ex = $("explain");
+      ex.replaceChildren();
+      ex.classList.toggle("show", revealed);
+      if (revealed) {
+        ex.appendChild(el("b", null, "Chuẩn sách giáo khoa: "));
+        ex.appendChild(el("span", null, q.explain));
+        ex.appendChild(el("div", "src", srcLabel(q)));
+      }
+    }
+
+    // ---------- DÒNG TRẠNG THÁI ----------
+    function renderBanner() {
+      const b = $("banner"), alive = survivors(), last = lastQuestionOverall();
+      let t;
+      b.replaceChildren();
+      if (state.phase === "intro") { b.className = "banner gold"; t = "Cả lớp còn đứng: " + alive + " bạn — nhấn SPACE để vào chặng " + R().id; }
+      else if (state.phase === "ready") { b.className = "banner" + (last ? " gold" : ""); t = last ? "HỒI CHUÔNG CUỐI — câu quyết định, " + alive + " bạn còn đứng" : "Cả lớp đang làm — " + alive + " bạn còn đứng"; }
+      else if (state.phase === "reveal") { b.className = "banner" + (last ? " gold" : " good"); t = last ? "HỒI CHUÔNG CUỐI — đáp án đã chốt, " + alive + " bạn còn đứng" : "Các bạn sai xin mời ngồi — còn lại " + alive + " bạn"; }
+      else if (state.phase === "tally") { b.className = "banner" + (alive <= 5 ? " bad" : ""); t = "Đếm lớp: còn đứng " + alive + " bạn • dừng " + (state.seats.length - alive) + " bạn — nhấn SPACE cho câu sau"; }
+      else { b.className = "banner gold"; t = "Trận thi khép lại — còn đứng " + alive + " bạn sau " + totalQuestions() + " câu"; }
+      b.appendChild(el("span", null, t));
+    }
+    function renderTicker() {
+      const bar = $("ticker-bar"), ph = state.phase;
+      bar.replaceChildren();
+      const lead = ph === "intro" ? ["Nhấn SPACE để vào Chặng " + R().id + " • " + R().name, true]
+        : ph === "ready" ? ["Hết giờ hoặc nhấn ENTER để lộ đáp án — chạm ô mã số của bạn vừa sai", true]
+        : ph === "reveal" ? ["Đọc lời giải, chạm nốt các bạn vừa ngồi rồi nhấn N", true]
+        : ph === "tally" ? ["Loạt −1 / Loạt +1 để sửa nhanh • SPACE cho câu sau", true]
+        : ["Nhấn SPACE để chơi lại từ đầu • P để in phiếu dự phòng", true];
+      const keys = "SPACE ra câu • ENTER đáp án • N câu sau • S tự đánh dấu • K xếp hạng • H chủ tọa • P in • M im lặng • F toàn màn hình • ? trợ giúp";
+      [lead, [keys, false]].forEach((p, i) => {
+        if (i) bar.appendChild(el("span", null, "  |  "));
+        if (p[1]) { const s = el("span"); s.appendChild(el("b", null, p[0])); bar.appendChild(s); }
+        else bar.appendChild(el("span", null, p[0]));
+      });
+    }
+
+    // ---------- XẾP HẠNG ----------
+    function rankOrder() {
+      const total = totalQuestions();
+      return state.seats.map((s, i) => ({ s, i, stood: s.st === "in" ? total : (s.outAt || 0) }))
+        .sort((a, b) => (b.stood - a.stood) || (a.i - b.i));
+    }
+    function renderRank() {
+      const total = totalQuestions(), order = rankOrder(), alive = survivors();
+      const podBox = $("podium");
+      podBox.replaceChildren();
+      order.slice(0, 5).forEach((o, n) => {
+        const card = el("div", "pod" + (n === 0 ? " first" : ""));
+        card.appendChild(el("div", "medal", n === 0 ? "🏆" : "" + (n + 1)));
+        card.appendChild(el("div", "nm", o.s.code));
+        card.appendChild(el("div", "pt", o.s.st === "in" ? "trụ vững" : "dừng câu " + (o.outAt || 0)));
+        podBox.appendChild(card);
+      });
+      const list = $("rank-list");
+      list.replaceChildren();
+      order.slice(0, Math.min(12, order.length)).forEach((o, n) => {
+        const row = el("div", "rank-row" + (n === 0 ? " first" : ""));
+        const bar = el("div", "rank-bar"), fill = el("i");
+        fill.style.width = ((o.stood / total) * 100).toFixed(0) + "%";
+        bar.appendChild(fill);
+        row.appendChild(el("div", "rank-pos", n === 0 ? "🥇" : "" + (n + 1)));
+        row.appendChild(el("div", "rank-name", o.s.code));
+        row.appendChild(el("div", null, o.stood + "/" + total + " câu"));
+        row.appendChild(bar);
+        row.appendChild(el("div", "rank-state " + (o.s.st === "in" ? "alive" : "gone"), o.s.st === "in" ? "CÒN ĐỨNG" : o.s.st === "watch" ? "XEM LẠI" : "ĐÃ DỪNG"));
+        list.appendChild(row);
+      });
+      $("rank-context").textContent = "Xếp theo số câu trụ vững • " + alive + "/" + state.seats.length + " bạn còn đứng • " + total + " câu tất cả";
+      $("rank-note").replaceChildren();
+      $("rank-note").appendChild(el("span", null, alive === 0
+        ? "Cả lớp đã ngồi — không sao, hãy cho các bạn đứng lên và chơi lại chặng vừa sai."
+        : "Phần thưởng: 5 mã số đầu bảng được cộng điểm thi giữa học kì — thầy/cô tự chốt sổ."));
+    }
+
+    // ---------- MÀN ĐÁP ÁN CHO GIÁO VIÊN ----------
+    function renderAnswers() {
+      const box = $("answer-list");
+      box.replaceChildren();
+      let n = 0;
+      CFG.rounds.forEach((r) => {
+        box.appendChild(el("div", "ans-round", "Chặng " + r.id + " • " + r.name + " — " + r.seconds + " giây/câu"));
+        r.questions.forEach((q) => {
+          n++;
+          const item = el("div", "ans-item qmath");
+          item.appendChild(el("div", "ans-q", n + ". " + q.q));
+          if (isOptionQ(q)) {
+            const ol = el("div", "ans-opts");
+            q.options.forEach((o, k) => ol.appendChild(el("div", k === correctIndex(q) ? "key" : null, LETTERS[k] + ". " + o)));
+            item.appendChild(ol);
+          }
+          item.appendChild(el("div", "ans-ex", "Đáp án: " + q.answer + " — " + q.explain + " (" + srcLabel(q) + ")"));
+          box.appendChild(item);
+        });
+      });
+      $("ans-foot").textContent = CFG.sourceNote;
+    }
+
+    // ---------- LỚP PHỦ ----------
+    function addRule(k, v) {
+      const row = el("div");
+      row.appendChild(el("b", null, k));
+      row.appendChild(el("span", null, v));
+      $("ov-rules").appendChild(row);
+    }
+    function buildKeyContract() {
+      const box = $("ov-keys");
+      box.replaceChildren();
+      [["SPACE", "bắt đầu / ra câu hỏi / sang bước kế"], ["ENTER", "lộ đáp án — câu cuối ngân hồi chuông vàng"],
+       ["N", "câu tiếp theo"], ["S", "bật/tắt tự đánh dấu 1 người sai mỗi câu"],
+       ["+ / −", "thêm hoặc bớt 1 người còn đứng"], ["H", "bảng chủ tọa"], ["K", "màn xếp hạng"],
+       ["P", "in phiếu dự phòng"], ["M", "tắt / bật tiếng"], ["F", "toàn màn hình"],
+       ["?", "trợ giúp"], ["ESC", "đóng bảng phụ"]].forEach(([k, v]) => {
+        const row = el("div");
+        row.appendChild(el("kbd", null, k));
+        row.appendChild(el("span", null, v));
+        box.appendChild(row);
+      });
+    }
+    function renderOverlay() {
+      const ov = $("overlay"), r = R();
+      ov.classList.remove("show");
+      $("ov-rules").replaceChildren();
+      $("ov-keys").replaceChildren();
+      $("ov-start").style.display = "none";
+      $("ov-next").style.display = "none";
+      $("ov-again").style.display = "none";
+      if (state.view !== "play") return;
+      if (state.phase === "intro") {
+        const first = state.roundIdx === 0 && state.qIdx === 0;
+        $("ov-kicker").textContent = first ? "SẴN SÀNG" : "TIẾP CHẶNG";
+        $("ov-title").textContent = "CHẶNG " + r.id + " • " + r.name.toUpperCase();
+        $("ov-sub").textContent = r.goal;
+        addRule("Số câu", r.questions.length + " câu, " + r.seconds + " giây mỗi câu");
+        addRule("Luật ngồi xuống", "Sai hoặc hết giờ mà chưa ghi đáp án thì bạn đó ngồi xuống");
+        addRule("Mã số ẩn danh", "Bàn chơi dùng HS01, HS02… — không ghi họ tên thật");
+        addRule("Còn lại", survivors() + " / " + state.seats.length + " bạn đang đứng");
+        if (r.id === 3) addRule("Hồi chuông vàng", "Câu cuối cùng: nhấn ENTER để ngân chuông và xướng mã số trụ lại");
+        $("ov-start").style.display = "";
+        $("ov-start").textContent = first ? "Bắt đầu chặng 1" : "Vào chặng " + r.id;
+        buildKeyContract();
+        ov.classList.add("show");
+      } else if (state.phase === "final") {
+        const order = rankOrder(), alive = survivors();
+        $("ov-kicker").textContent = "CHUNG CUỘC";
+        $("ov-title").textContent = alive > 0 ? "Xin chúc mừng " + order[0].s.code + "!" : "Cả lớp đã trụ đến câu cuối!";
+        $("ov-sub").textContent = "Trận thi khép lại sau " + totalQuestions() + " câu — hồi chuông vàng đã ngân. " + alive + " bạn còn đứng đến phút chót.";
+        order.slice(0, 5).forEach((o, n) => addRule("Hạng " + (n + 1), o.s.code + " — trụ vững " + o.stood + "/" + totalQuestions() + " câu" + (o.s.st === "in" ? ", còn đứng tới cuối" : "")));
+        $("ov-next").style.display = "";
+        $("ov-again").style.display = "";
+        buildKeyContract();
+        ov.classList.add("show");
+      }
+    }
+
+    // ---------- ĐIỀU KHIỂN LUỒNG ----------
+    function openQuestion() {
+      stopTimer();
+      state.phase = "ready"; state.bellRung = false;
+      startTimer(); beep("open"); renderAll();
+    }
+    function start() {
+      if (state.view !== "play") setView("play");
+      openQuestion();
+      log("Ra câu " + globalNumber() + " — chặng " + R().id);
+      return true;
+    }
+    function reveal() {
+      if (state.phase === "final") return false;
+      stopTimer();
+      state.phase = "reveal";
+      if (lastQuestionOverall()) {
+        if (!state.bellRung) { bell(); state.bellRung = true; }
+        log("Hồi chuông vàng — câu " + globalNumber());
+      } else { beep("ok"); log("Lộ đáp án câu " + globalNumber()); }
+      if (state.autoMark) {
+        const code = markOut();
+        toast(code ? "Tự đánh dấu: " + code + " vừa ngồi xuống" : "Hết người chơi để tự đánh dấu");
+      }
+      renderAll();
+      return true;
+    }
+    function tally() { stopTimer(); state.phase = "tally"; renderAll(); return true; }
+    function gotoNext() {
+      const r = R();
+      if (state.qIdx + 1 < r.questions.length) { state.qIdx++; openQuestion(); return true; }
+      if (state.roundIdx + 1 < CFG.rounds.length) { state.roundIdx++; state.qIdx = 0; state.phase = "intro"; renderAll(); return true; }
+      return endChuyen();
+    }
+    function nextQuestion() {
+      if (state.phase === "intro") return start();
+      stopTimer();
+      const endOfRound = state.qIdx + 1 >= R().questions.length;
+      if (endOfRound && state.roundIdx + 1 < CFG.rounds.length) { beep("end"); log("Chuyển sang chặng " + CFG.rounds[state.roundIdx + 1].id); }
+      else if (!endOfRound) log("Sang câu " + (globalNumber() + 1));
+      return gotoNext();
+    }
+    function skipQuestion() {
+      stopTimer();
+      state.skipped++;
+      log("Bỏ câu " + globalNumber() + " — không bạn nào ngồi xuống");
+      return gotoNext();
+    }
+    function endChuyen() {
+      stopTimer();
+      state.phase = "final";
+      log("Về đích — còn lại " + survivors() + " bạn");
+      renderAll();
+      return true;
+    }
+    function resetAll() {
+      stopTimer();
+      state.seats = [];
+      buildSeats(CFG.seats);
+      state.roundIdx = 0; state.qIdx = 0; state.phase = "intro";
+      state.timeLeft = 0; state.timeTotal = 0; state.bellRung = false; state.skipped = 0; state.log = [];
+      log("Chơi lại từ đầu — " + survivors() + " bạn còn đứng");
+      setView("play");
+      return true;
+    }
+    function advance() {
+      if (state.view !== "play") return setView("play");
+      return state.phase === "intro" ? start() : state.phase === "ready" ? reveal()
+        : state.phase === "reveal" ? tally() : state.phase === "tally" ? nextQuestion() : resetAll();
+    }
+
+    // ---------- MÀN HÌNH & PANEL ----------
+    function setView(v) {
+      state.view = v;
+      $("view-play").classList.toggle("hidden", v !== "play");
+      $("view-board").classList.toggle("hidden", v !== "board");
+      $("view-answer").classList.toggle("hidden", v !== "answer");
+      $("nav-play").classList.toggle("on", v === "play");
+      $("nav-board").classList.toggle("on", v === "board");
+      $("nav-answer").classList.toggle("on", v === "answer");
+      if (v !== "play") $("overlay").classList.remove("show");
+      renderAll();
+      return v;
+    }
+    function toggleHelp(on) {
+      const want = on === undefined ? !$("help-modal").classList.contains("show") : on;
+      $("help-modal").classList.toggle("show", want);
+      if (want) $("overlay").classList.remove("show");
+      else if (state.phase === "intro" || state.phase === "final") renderOverlay();
+    }
+    function toggleHost(on) {
+      const want = on === undefined ? !$("host-panel").classList.contains("show") : on;
+      $("host-panel").classList.toggle("show", want);
+      $("btn-host").classList.toggle("on", want);
+      if (want) renderHost();
+    }
+    function toggleSound() {
+      state.muted = !state.muted;
+      $("btn-sound").textContent = state.muted ? "🔇" : "🔊";
+      $("btn-sound").classList.toggle("muted", state.muted);
+      $("hp-mute").textContent = state.muted ? "Bật tiếng" : "Tắt tiếng";
+      toast(state.muted ? "Đã tắt tiếng — chữ trên màn hình vẫn chạy bình thường" : "Đã bật tiếng");
+    }
+    function goFullscreen() {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+      } catch (e) { toast("Máy không cho toàn màn hình — hãy bấm F11 của trình duyệt"); }
+    }
+
+    // ---------- PHIẾU IN DỰ PHÒNG (Offline Kit, A4 dọc) ----------
+    function buildPrintSheet() {
+      const s = $("print-sheet");
+      s.replaceChildren();
+      s.appendChild(el("div", "pr-title", CFG.title));
+      s.appendChild(el("div", "pr-sub", "Chủ đề: " + CFG.topic + " — Phiếu in dự phòng khi mất điện / mất mạng"));
+      s.appendChild(el("div", "pr-line"));
+      s.appendChild(el("div", "pr-meta", "Lớp: ……………………   Ngày: ……………………   Người chủ trì: …………………………………"));
+      let n = 0;
+      CFG.rounds.forEach((r) => {
+        s.appendChild(el("div", "pr-round", "Chặng " + r.id + " • " + r.name + " — " + r.seconds + " giây mỗi câu, " + r.questions.length + " câu"));
+        r.questions.forEach((q) => {
+          n++;
+          const item = el("div", "pr-q");
+          item.appendChild(el("div", "pr-qt", n + ". " + q.q));
+          if (isOptionQ(q)) {
+            const ol = el("div", "pr-opts");
+            q.options.forEach((o, k) => ol.appendChild(el("div", "pr-opt", LETTERS[k] + ". " + o)));
+            item.appendChild(ol);
+            item.appendChild(el("div", null, "Khoanh tròn đáp án: " + q.options.map((_, k) => LETTERS[k]).join("   ")));
+          } else {
+            item.appendChild(el("div", null, "Đáp án của em: ……………………………………………………………………"));
+          }
+          if (state.answerKey) item.appendChild(el("div", "pr-ans", "Đáp án: " + q.answer + " — " + q.explain + " — " + srcLabel(q)));
+          s.appendChild(item);
+        });
+      });
+      s.appendChild(el("div", "pr-sec", "Bảng theo dõi người chơi (mã ẩn danh — ghi số câu bạn đó dừng vào ô)"));
+      const grid = el("div", "pr-grid");
+      state.seats.forEach((st) => grid.appendChild(el("div", "pr-cell", st.code + "  ")));
+      s.appendChild(grid);
+      s.appendChild(el("div", "pr-note", "Tổng số câu: " + totalQuestions() + " • Chặng 3 có " + CFG.rounds[CFG.rounds.length - 1].questions.length
+        + " câu, câu cuối là hồi chuông vàng. Người thắng = mã số còn đứng tới câu cuối."));
+      s.appendChild(el("div", "pr-foot", CFG.sourceNote + " — Phiếu " + (state.answerKey ? "CÓ đáp án, chỉ giáo viên giữ." : "KHÔNG đáp án, phát cho học sinh được.")));
+    }
+    function setAnswerKeyText() {
+      $("hp-print-key").textContent = state.answerKey ? "Đang BẬT — phiếu in kèm đáp án" : "Đang TẮT — phiếu in sạch, phát cho học sinh được";
+    }
+    function setAnswerKey(on) {
+      state.answerKey = on;
+      setAnswerKeyText();
+      buildPrintSheet();
+    }
+    function doPrint() { buildPrintSheet(); window.print(); }
+
+    // ---------- BẢNG CHỦ TỌA ----------
+    function renderHost() {
+      $("hp-seats").value = state.seats.length;
+      $("hp-batch").value = state.batch;
+      const rbox = $("hp-rules");
+      if (!rbox.dataset.built) {
+        CFG.rounds.forEach((r) => {
+          const row = el("div", "hp-rule"), inp = document.createElement("input");
+          inp.type = "number"; inp.min = 5; inp.max = 180; inp.value = r.seconds;
+          inp.title = "Giây mỗi câu của chặng này";
+          inp.onchange = () => {
+            let v = Math.round(Number(inp.value));
+            if (!isFinite(v)) v = r.seconds;
+            r.seconds = Math.min(180, Math.max(5, v));
+            inp.value = r.seconds;
+            log("Chặng " + r.id + " đổi thành " + r.seconds + " giây/câu");
+            buildPrintSheet(); renderAll();
+          };
+          row.appendChild(el("div", "rl", "Chặng " + r.id + " • " + r.name));
+          row.appendChild(el("div", "rl", r.goal));
+          row.appendChild(inp);
+          rbox.appendChild(row);
+        });
+        rbox.dataset.built = "1";
+      }
+      setAnswerKeyText();
+      $("hp-mute").textContent = state.muted ? "Bật tiếng" : "Tắt tiếng";
+      const lg = $("hp-log");
+      lg.replaceChildren();
+      (state.log.length ? state.log : ["Chưa có thao tác nào"]).forEach((x) => lg.appendChild(el("li", null, x)));
+    }
+
+    // ---------- KIỂM KHỐI CÂU HỎI (in ra console để thầy/cô rà) ----------
+    function validateConfig() {
+      const bad = [];
+      let n = 0;
+      CFG.rounds.forEach((r, ri) => r.questions.forEach((q) => {
+        n++;
+        if (!q.q || !q.answer || !q.explain) bad.push("Câu " + n + " thiếu q/answer/explain");
+        if (isOptionQ(q)) {
+          if (q.options.indexOf(q.answer) < 0) bad.push("Câu " + n + ": answer không khớp phương án nào");
+          if (q.options.length !== 4) bad.push("Câu " + n + ": cần đúng 4 phương án A-D");
+        }
+        if (q.level !== ri + 1) bad.push("Câu " + n + ": level " + q.level + " lệch với chặng " + (ri + 1));
+      }));
+      if (bad.length) console.warn("SHOW_CONFIG cần rà: " + bad.join(" | "));
+      else console.log("SHOW_CONFIG hợp lệ — " + n + " câu, " + CFG.rounds.length + " chặng.");
+      return bad;
+    }
+    // ---------- VẼ LẠI TOÀN BỘ ----------
+    function renderAll() {
+      const r = R();
+      $("round-chip").textContent = "Chặng " + r.id + " • " + r.name;
+      if (state.view === "play") { renderPlayers(); renderStage(); renderBanner(); renderOverlay(); }
+      else if (state.view === "board") { renderPlayers(); renderRank(); }
+      else renderAnswers();
+      renderClock();
+      renderTicker();
+      renderHost();
+    }
+
+    // ---------- PHÍM TẮT (bỏ qua khi đang gõ ô nhập, bỏ qua tổ hợp có phím điều khiển) ----------
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA") { if (e.key === "Escape") e.target.blur(); return; }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      unlockAudio();
+      const k = e.key.toLowerCase();
+      if (e.code === "Space") { e.preventDefault(); toggleHelp(false); advance(); return; }
+      // ENTER = lộ đáp án ở câu đang chạy, các chặng còn lại đi đúng tuần tự như SPACE
+      if (k === "enter") { e.preventDefault(); advance(); return; }
+      if (k === "escape") { toggleHelp(false); toggleHost(false); return; }
+      if (k === "?" || k === "/") { toggleHelp(); return; }
+      if (k === "h") { toggleHost(); return; }
+      if (k === "k") { setView(state.view === "board" ? "play" : "board"); return; }
+      if (k === "n") {
+        if (state.phase === "reveal") tally();
+        else if (state.phase === "tally") nextQuestion();
+        else toast("Hãy lộ đáp án trước (ENTER) rồi mới sang câu sau");
+        return;
+      }
+      if (k === "s") {
+        state.autoMark = !state.autoMark;
+        $("ctl-auto").textContent = "Tự đánh dấu " + (state.autoMark ? ": BẬT" : "");
+        $("ctl-auto").appendChild(el("kbd", null, "S"));
+        toast(state.autoMark ? "Mỗi câu sẽ tự đánh dấu 1 bạn ngồi (tắt bằng S)" : "Đã tắt tự đánh dấu — thầy/cô chạm ô mã số");
+        renderPlayers();
+        return;
+      }
+      if (k === "+" || k === "=") { setSurvivors(survivors() + 1); return renderBanner(); }
+      if (k === "-" || k === "_") { setSurvivors(survivors() - 1); return renderBanner(); }
+      if (k === "m") { toggleSound(); return; }
+      if (k === "f") { goFullscreen(); return; }
+      if (k === "p") { doPrint(); return; }
+    });
+    // Tiếng đầu tiên chỉ được phát sau một thao tác thật của người dùng
+    document.addEventListener("click", unlockAudio, true);
+
+    // ---------- GẮN NÚT ----------
+    $("nav-play").onclick = () => setView("play");
+    $("nav-board").onclick = () => setView("board");
+    $("nav-answer").onclick = () => setView("answer");
+    $("btn-print").onclick = doPrint;
+    $("btn-sound").onclick = toggleSound;
+    $("btn-full").onclick = goFullscreen;
+    $("btn-help").onclick = () => toggleHelp();
+    $("btn-host").onclick = () => toggleHost();
+    $("help-close").onclick = () => toggleHelp(false);
+    $("hp-close").onclick = () => toggleHost(false);
+    $("hp-print-key").onclick = () => { setAnswerKey(!state.answerKey); toggleHost(true); };
+    $("hp-print-now").onclick = doPrint;
+    $("hp-seats").onchange = () => {
+      let v = Math.round(Number($("hp-seats").value));
+      if (!isFinite(v)) v = state.seats.length;
+      v = Math.min(60, Math.max(4, v));
+      $("hp-seats").value = v;
+      buildSeats(v);
+      CFG.seats = v;
+      log("Bàn chơi đổi thành " + v + " ô mã số");
+      buildPrintSheet();
+      renderAll();
+    };
+    $("hp-batch").onchange = () => {
+      let v = Math.round(Number($("hp-batch").value));
+      if (!isFinite(v) || v < 1) v = 5;
+      state.batch = Math.min(10, v);
+      $("hp-batch").value = state.batch;
+    };
+    $("hp-minus").onclick = () => { setSurvivors(survivors() - 1); renderBanner(); };
+    $("hp-plus").onclick = () => { setSurvivors(survivors() + 1); renderBanner(); };
+    $("hp-clear").onclick = () => { state.seats.forEach((s) => { s.st = "in"; s.outAt = null; }); log("Hồi sinh cả lớp"); buildPrintSheet(); renderAll(); };
+    $("hp-skip").onclick = () => { skipQuestion(); toggleHost(true); };
+    $("hp-jump").onclick = () => {
+      stopTimer();
+      if (state.roundIdx + 1 < CFG.rounds.length) { state.roundIdx++; state.qIdx = 0; state.phase = "intro"; log("Nhảy tới chặng " + R().id); }
+      else { endChuyen(); }
+      setView("play");
+      toggleHost(true);
+    };
+    $("hp-end").onclick = () => { endChuyen(); toggleHost(true); };
+    $("hp-mute").onclick = toggleSound;
+    $("hp-help").onclick = () => { toggleHelp(true); toggleHost(true); };
+    $("hp-reset").onclick = resetAll;
+    $("ctl-open").onclick = () => (state.phase === "intro" || state.phase === "ready") ? start() : toast("Câu này đang mở rồi");
+    $("ctl-reveal").onclick = () => (state.phase === "ready") ? reveal() : toast("Chưa tới lúc lộ đáp án");
+    $("ctl-next").onclick = () => state.phase === "reveal" ? tally() : state.phase === "tally" ? nextQuestion() : toast("Hãy lộ đáp án trước (ENTER)");
+    $("ctl-skip").onclick = () => skipQuestion();
+    $("ctl-auto").onclick = () => { const ev = new KeyboardEvent("keydown", { key: "s", code: "KeyS" }); document.dispatchEvent(ev); };
+    $("ctl-board").onclick = () => setView("board");
+    $("ctl-print").onclick = doPrint;
+    $("g-batch-down").onclick = () => batchOut(-1);
+    $("g-batch-up").onclick = () => batchOut(1);
+    $("g-nobody").onclick = () => { toast("Câu này cả lớp đúng — không bạn nào ngồi"); log("Câu " + globalNumber() + ": không ai sai"); tally(); };
+    $("ov-start").onclick = () => { if (state.phase === "intro") start(); };
+    $("ov-next").onclick = () => { if (state.phase === "final") setView("board"); else nextQuestion(); };
+    $("ov-print").onclick = doPrint;
+    $("ov-again").onclick = resetAll;
+
+    // ---------- KHỞI ĐỘNG ----------
+    function boot() {
+      buildSeats(CFG.seats);
+      $("brand-title").textContent = CFG.title;
+      $("brand-sub").textContent = CFG.topic + " • " + CFG.seats + " mã số ẩn danh";
+      validateConfig();
+      buildPrintSheet();
+      state.phase = "intro";
+      renderAll();
+    }
+    boot();
+
+    // Cổng can thiệp khi kiểm thử / khi Thư ký số nối tự động hoá
+    window.DEMO = {
+      CFG, state, $, start, openQuestion, reveal, tally, nextQuestion, skipQuestion, endChuyen, resetAll, advance,
+      markOut, setSurvivors, bringBack, batchOut, toggleSeat, survivors, globalNumber, rankOrder,
+      startTimer, stopTimer, renderAll,
+      setView, setAnswerKey, toggleHost, toggleHelp, toggleSound, doPrint, buildPrintSheet, validateConfig, bell, toast
+    };
+  </script>
+</body>
+</html>

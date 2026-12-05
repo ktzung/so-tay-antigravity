@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Học liệu 3D — Hình hộp chữ nhật, Lăng trụ đứng, Hình chóp đều (Toán 8)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #050b18;
+    --panel: rgba(15, 23, 42, 0.92);
+    --line: rgba(148, 163, 184, 0.25);
+    --txt: #f8fafc;
+    --muted: #9fb2cc;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --ok: #22c55e;
+    --bad: #ef4444;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 700px at 12% -10%, #12325c 0%, transparent 60%),
+                radial-gradient(1000px 600px at 100% 0%, #3a2050 0%, transparent 55%), var(--bg);
+    color: var(--txt); min-height: 100vh; display: flex; flex-direction: column;
+  }
+  button, input, select { font-family: inherit; }
+  .hidden { display: none !important; }
+
+  /* ---------- THANH TRÊN CÙNG ---------- */
+  header {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 8px 18px; border-bottom: 1px solid var(--line);
+    background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand { min-width: 0; }
+  .brand h1 { font-size: clamp(.95rem, 1.35vw, 1.2rem); letter-spacing: .4px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand p { font-size: clamp(.7rem, .92vw, .82rem); color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .solid-chip {
+    border: 1px solid rgba(56,189,248,.45); background: rgba(56,189,248,.14); color: #bae6fd;
+    padding: 5px 13px; border-radius: 999px; font-weight: 800; font-size: clamp(.8rem, 1vw, .95rem); white-space: nowrap;
+  }
+  .spacer { flex: 1 1 auto; }
+  .tabs { display: flex; gap: 4px; background: rgba(15,23,42,.8); padding: 4px; border-radius: 11px; border: 1px solid var(--line); }
+  .tabs button { border: 0; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; padding: 6px 12px; border-radius: 8px; font-size: .85rem; }
+  .tabs button.on { background: var(--accent); color: #04121f; }
+  .tabs button:hover:not(.on) { color: #e2e8f0; background: rgba(148,163,184,.14); }
+  .tools { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 33px; height: 33px; border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(15,23,42,.85); color: #e2e8f0; font-size: .92rem; cursor: pointer;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.on { background: var(--accent); color: #04121f; border-color: var(--accent); }
+  .icon-btn.muted { color: var(--bad); }
+
+  main { padding: 10px 18px 26px; max-width: 1720px; margin: 0 auto; width: 100%; flex: 1 1 auto; min-height: 0; }
+  .lab { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 12px; align-items: stretch; height: 100%; min-height: 430px; }
+  .stage { display: flex; flex-direction: column; gap: 9px; min-width: 0; min-height: 0; }
+
+  /* ---------- KHUNG VẼ 3D ---------- */
+  .canvas-wrap {
+    position: relative; flex: 1 1 auto; min-height: 250px; border-radius: 18px; overflow: hidden;
+    background: radial-gradient(700px 420px at 50% 0%, #10294e 0%, #071227 60%, #050b18 100%);
+    border: 1px solid var(--line); box-shadow: 0 16px 46px rgba(0,0,0,.42);
+  }
+  #view { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  #view.dragging { cursor: grabbing; }
+  .hud { position: absolute; top: 9px; left: 12px; font-size: .78rem; color: var(--muted); pointer-events: none; line-height: 1.5; }
+  .hud b { color: var(--gold); font-weight: 800; }
+  .hud .big { color: #e8f5ff; font-size: .95rem; font-weight: 800; letter-spacing: .3px; }
+  .hud-r { position: absolute; top: 9px; right: 12px; text-align: right; font-size: .76rem; color: var(--muted); pointer-events: none; }
+  .hud-r b { color: var(--accent); }
+  .freeze-hint {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    background: rgba(2,6,23,.82); border: 1px solid var(--line); color: #cbd5e1; font-size: .76rem;
+    padding: 5px 12px; border-radius: 999px; font-weight: 700;
+  }
+
+  /* ---------- BĂNG KẾT QUẢ DƯỚI HÌNH ---------- */
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; }
+  .rcard { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; min-width: 0; }
+  .rcard h4 { font-size: .7rem; letter-spacing: 1.3px; color: var(--muted); font-weight: 900; margin-bottom: 4px; }
+  .rline { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-size: clamp(.85rem, 1.05vw, 1.02rem); line-height: 1.5; color: #e8f5ff; word-break: break-word; }
+  .rline .res { color: var(--gold); font-weight: 900; }
+  .rline .unit { color: var(--muted); font-size: .85em; font-weight: 700; }
+  .rcount { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .rcount .pill { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .82rem; font-weight: 800; background: rgba(2,6,23,.55); }
+  .rcount .pill b { color: var(--accent); }
+  .euler { font-size: .84rem; font-weight: 800; margin-top: 5px; }
+  .euler.ok { color: #86efac; }
+  .euler.bad { color: var(--bad); }
+
+  /* ---------- CỘT ĐIỀU KHIỂN ---------- */
+  .panel { overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
+  .sec { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 11px 12px; }
+  .sec > h3 { font-size: .72rem; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; font-weight: 900; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chip {
+    border: 1px solid var(--line); background: #132340; color: #dbe6f5; border-radius: 11px; cursor: pointer;
+    padding: 7px 9px; font-size: .82rem; font-weight: 800; text-align: left; line-height: 1.25;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.on { background: var(--accent); color: #04121f; border-color: var(--accent); }
+  .chip span { display: block; font-size: .68rem; font-weight: 700; opacity: .8; }
+  .dim { margin-bottom: 8px; }
+  .dim .dlab { display: flex; justify-content: space-between; align-items: baseline; font-size: .82rem; color: #cbd5e1; font-weight: 700; }
+  .dim .dval { color: var(--gold); font-weight: 900; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); height: 22px; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .checks label { display: flex; gap: 6px; align-items: center; font-size: .8rem; color: #cbd5e1; cursor: pointer; font-weight: 600; }
+  .checks input { accent-color: var(--accent); width: 15px; height: 15px; }
+  .btn { border: 0; border-radius: 11px; padding: 9px 13px; font-size: .9rem; font-weight: 800; cursor: pointer; background: #0284c7; color: #fff; transition: filter .15s ease, transform .1s ease; }
+  .btn:hover { filter: brightness(1.14); }
+  .btn:active { transform: scale(.985); }
+  .btn.gold { background: var(--gold); color: #241a02; }
+  .btn.ok { background: #15803d; }
+  .btn.ghost { background: #24344f; color: #dbe6f5; }
+  .btn.small { padding: 7px 10px; font-size: .82rem; }
+  .btn.on { background: var(--accent); color: #04121f; }
+  .btn kbd { background: rgba(0,0,0,.28); border-radius: 5px; padding: 1px 5px; font-size: .78em; font-family: inherit; }
+  .ctl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: .8rem; }
+  .tbl th, .tbl td { border-bottom: 1px solid var(--line); padding: 4px 5px; text-align: left; vertical-align: top; }
+  .tbl th { color: var(--muted); font-size: .7rem; letter-spacing: .6px; text-transform: uppercase; }
+  .tbl td.num { text-align: right; color: var(--gold); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl td.f { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; color: #e8f5ff; }
+  .secnote { font-size: .78rem; color: #bae6fd; margin-top: 6px; font-weight: 700; }
+  .warn { font-size: .78rem; color: #fecaca; margin-top: 6px; font-weight: 700; }
+
+  /* ---------- CÂU HỎI KHÁM PHÁ ---------- */
+  .qbox { border: 1px solid var(--line); border-radius: 12px; background: rgba(2,6,23,.55); padding: 9px 10px; margin-bottom: 8px; }
+  .qbox .qt { font-size: .85rem; line-height: 1.45; font-weight: 700; color: #e8f5ff; }
+  .qbox .qrow { display: flex; gap: 6px; margin-top: 7px; align-items: center; }
+  .qbox input[type=text] { width: 100%; min-width: 0; background: #132340; border: 1px solid var(--line); color: var(--txt); border-radius: 9px; padding: 7px 9px; font-size: .9rem; }
+  .qbox input:focus { outline: none; border-color: var(--accent); }
+  .qans { margin-top: 7px; font-size: .8rem; line-height: 1.5; border-left: 3px solid var(--ok); padding-left: 9px; color: #cbd5e1; display: none; }
+  .qans.show { display: block; }
+  .qans b { color: var(--gold); }
+  .qmark { font-size: .78rem; font-weight: 900; margin-left: 4px; }
+  .qmark.ok { color: var(--ok); }
+  .qmark.bad { color: var(--bad); }
+
+  /* ---------- TRỢ GIÚP ---------- */
+  .help { position: fixed; inset: 0; z-index: 55; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(2,6,23,.9); }
+  .help.show { display: flex; }
+  .help-card { max-width: 880px; width: 100%; max-height: 88vh; overflow-y: auto; background: #0c1730; border: 1px solid var(--line); border-radius: 20px; padding: 24px 26px; }
+  .help-card h2 { color: var(--accent); font-size: 1.4rem; margin-bottom: 6px; }
+  .help-card h3 { color: var(--gold); font-size: .82rem; letter-spacing: 1.4px; text-transform: uppercase; margin: 18px 0 8px; }
+  .help-card ul { list-style: none; display: grid; gap: 7px; }
+  .help-card ul li { border-left: 3px solid var(--accent); padding-left: 12px; line-height: 1.5; font-size: .95rem; }
+  .help-card ol { padding-left: 22px; line-height: 1.7; font-size: .95rem; }
+  .help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  kbd { background: #1e293b; border: 1px solid #334155; border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; font-family: 'Consolas', monospace; font-size: .88em; color: #7dd3fc; white-space: nowrap; }
+  #toast {
+    position: fixed; left: 50%; bottom: 54px; transform: translateX(-50%) translateY(14px); z-index: 60;
+    background: var(--gold); color: #241a02; font-weight: 900; padding: 9px 17px; border-radius: 999px;
+    opacity: 0; transition: all .22s ease; pointer-events: none; font-size: .9rem; max-width: 92vw;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .credit { position: fixed; bottom: 4px; left: 0; right: 0; z-index: 15; text-align: center; font-size: .68rem; color: rgba(148,163,184,.7); }
+
+  /* ---------- CHẾ ĐỘ ĐÓNG BĂNG + GIẢNG ĐƯỜNG LỚN ---------- */
+  body.frozen .panel, body.frozen .readout, body.frozen .tabs, body.frozen .brand p, body.frozen .credit { display: none !important; }
+  body.frozen main { padding: 8px 10px 8px; }
+  body.frozen .lab { grid-template-columns: minmax(0, 1fr); }
+  body.frozen .canvas-wrap { border-color: rgba(56,189,248,.4); }
+  body.big .rline { font-size: 1.18rem; }
+  body.big .hud { font-size: .92rem; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (min-width: 1021px) { html, body { overflow: hidden; } }
+  @media (min-width: 1560px) { .lab { grid-template-columns: minmax(0, 1fr) 420px; } .rline { font-size: 1.12rem; } }
+  @media (max-width: 1020px) {
+    .lab { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .canvas-wrap { height: 52vh; min-height: 300px; }
+    .panel { overflow: visible; }
+  }
+  @media (max-width: 620px) {
+    header { padding: 8px 10px; gap: 7px; }
+    main { padding: 8px 9px 34px; }
+    .brand h1 { font-size: .9rem; }
+    .solid-chip { font-size: .74rem; padding: 4px 9px; }
+    .canvas-wrap { height: 46vh; }
+    .checks, .chips { grid-template-columns: minmax(0, 1fr); }
+    .readout { grid-template-columns: minmax(0, 1fr); }
+    .tbl { font-size: .74rem; }
+    .hud-r { display: none; }
+  }
+
+  /* ---------- PHIẾU IN (mất điện, mất mạng) ---------- */
+  #print-sheet { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 14mm 13mm; }
+    body { background: #fff !important; color: #000 !important; }
+    body > *:not(#print-sheet) { display: none !important; }
+    #print-sheet { display: block !important; font-family: 'Times New Roman', serif; font-size: 11.5pt; color: #000; }
+    .pr-page { page-break-after: always; }
+    .pr-page:last-child { page-break-after: auto; }
+    .pr-title { font-size: 16pt; font-weight: bold; text-align: center; }
+    .pr-sub { text-align: center; margin: 3px 0 8px; font-size: 11pt; }
+    .pr-line { border-top: 1.4pt solid #000; margin: 6px 0 10px; }
+    .pr-meta { font-size: 10.5pt; margin-bottom: 8px; }
+    .pr-f { font-size: 11.5pt; margin: 4px 0; }
+    .pr-blank { font-family: 'Consolas', monospace; }
+    .pr-net { width: 100%; max-height: 88mm; object-fit: contain; border: .8pt solid #666; margin: 6px 0; }
+    .pr-q { margin: 6px 0; page-break-inside: avoid; }
+    .pr-ans { font-size: 10pt; color: #14532d; }
+    .pr-foot { margin-top: 8px; font-size: 9pt; border-top: .6pt solid #999; padding-top: 5px; }
+    .pr-two { display: flex; gap: 10mm; }
+    .pr-two > div { flex: 1 1 0; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="brand-title">HÌNH HỌC KHÔNG GIAN — TOÁN 8</h1>
+      <p id="brand-sub">Học liệu 3D: quay hình, đổi kích thước, trải mặt, tính diện tích xung quanh và thể tích</p>
+    </div>
+    <span class="solid-chip" id="solid-chip">Hình hộp chữ nhật</span>
+    <span class="spacer"></span>
+    <div class="tabs">
+      <button id="nav-3d" class="on">Hình 3D</button>
+      <button id="nav-net">Trải hình</button>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="btn-freeze" title="Đóng băng hình — chỉ còn khối (B)">❄</button>
+      <button class="icon-btn" id="btn-print" title="In phiếu Offline Kit (P)">🖨</button>
+      <button class="icon-btn" id="btn-sound" title="Bật/tắt âm thanh (M)">🔊</button>
+      <button class="icon-btn" id="btn-full" title="Toàn màn hình (F)">⛶</button>
+      <button class="icon-btn" id="btn-help" title="Trợ giúp (?)">?</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="lab">
+      <!-- ============ KHUNG HÌNH 3D + KẾT QUẢ ============ -->
+      <section class="stage">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="view"></canvas>
+          <div class="hud" id="hud-left"></div>
+          <div class="hud-r" id="hud-right"></div>
+          <div class="freeze-hint hidden" id="freeze-hint">ĐÓNG BĂNG HÌNH — nhấn B hoặc ESC để mở lại bảng điều khiển</div>
+        </div>
+        <div class="readout" id="readout"></div>
+      </section>
+
+      <!-- ============ BẢNG ĐIỀU KHIỂN ============ -->
+      <aside class="panel" id="panel">
+        <section class="sec">
+          <h3>1. Chọn khối hình</h3>
+          <div class="chips" id="chips"></div>
+        </section>
+
+        <section class="sec">
+          <h3>2. Kích thước (kéo để thay đổi)</h3>
+          <div id="dims"></div>
+          <div class="dim">
+            <div class="dlab"><span>Phóng to / thu nhỏ</span><span class="dval" id="zoom-val">100%</span></div>
+            <input type="range" id="zoom" min="60" max="180" step="5" value="100" />
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>3. Hiển thị</h3>
+          <div class="checks" id="checks"></div>
+          <div class="ctl-row">
+            <button class="btn ghost small" id="btn-spin">Tự động quay</button>
+            <button class="btn ghost small" id="btn-net">Trải hình <kbd>N</kbd></button>
+          </div>
+          <div class="ctl-row">
+            <button class="btn ghost small" id="btn-reset">Đặt lại hình</button>
+            <button class="btn ghost small" id="btn-freeze2">Đóng băng <kbd>B</kbd></button>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>4. Mặt cắt song song với đáy</h3>
+          <div class="dim">
+            <div class="dlab"><span>Chiều cao mặt cắt</span><span class="dval" id="sec-val">—</span></div>
+            <input type="range" id="section" min="0" max="10" step="0.25" value="2" />
+          </div>
+          <div class="secnote" id="sec-note">Bật "Mặt cắt song song đáy" ở mục 3 để xem thiết diện.</div>
+        </section>
+
+        <section class="sec">
+          <h3>5. Bảng số liệu</h3>
+          <table class="tbl" id="tbl"></table>
+          <div class="euler" id="euler-line"></div>
+          <div class="warn hidden" id="warn-line"></div>
+        </section>
+
+        <section class="sec">
+          <h3>6. Ba câu hỏi khám phá</h3>
+          <div id="quiz"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ============ TRỢ GIÚP ============ -->
+  <div class="help" id="help-modal">
+    <div class="help-card">
+      <h2>Cách dùng học liệu 3D trên lớp</h2>
+      <p style="color:#9fb2cc">Thời lượng gợi ý: 8 phút quan sát – 10 phút thao túng slider và trải mặt – 7 phút luyện tập. Kéo chuột trên hình để quay, dùng con lăn hoặc thanh trượt để phóng to.</p>
+      <div class="help-grid">
+        <div>
+          <h3>Phím tắt cho giáo viên</h3>
+          <ul>
+            <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> xoay khối hình</li>
+            <li><kbd>+</kbd> <kbd>−</kbd> phóng to / thu nhỏ</li>
+            <li><kbd>N</kbd> trải hình / gấp hình lại</li>
+            <li><kbd>W</kbd> khung dây (wireframe)</li>
+            <li><kbd>C</kbd> bật / tắt mặt cắt song song đáy</li>
+            <li><kbd>B</kbd> đóng băng hình — ẩn mọi bảng điều khiển</li>
+            <li><kbd>P</kbd> in phiếu Offline Kit — <kbd>M</kbd> tắt tiếng</li>
+            <li><kbd>F</kbd> toàn màn hình — <kbd>?</kbd> trợ giúp — <kbd>ESC</kbd> đóng bảng</li>
+            <li><kbd>1</kbd> … <kbd>5</kbd> chọn nhanh 5 khối hình</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Kịch bản 4 bước</h3>
+          <ol>
+            <li>Chiếu khối hình, gọi một bạn lên quay chuột: cả lớp đếm <b>đỉnh – cạnh – mặt</b>, đối chiếu bảng số liệu.</li>
+            <li>Kéo slider đổi kích thước, yêu cầu dự đoán S<sub>xq</sub> và V trước khi thả tay.</li>
+            <li>Nhấn <kbd>N</kbd> trải hình: mỗi mặt được ghi diện tích, cộng lại ra S toàn phần — chốt công thức.</li>
+            <li>Bật mặt cắt song song đáy với hình chóp: thiết diện thu nhỏ dần, nói trước tỉ lệ.</li>
+          </ol>
+          <h3>Nếu mất điện / mất mạng</h3>
+          <p>Bấm <kbd>P</kbd> in phiếu A4: mỗi khối một trang kèm hình trải, công thức để trống và 3 câu khám phá. Tệp chạy 100% ngoại tuyến, không cần mạng.</p>
+        </div>
+      </div>
+      <div class="ctl-row" style="max-width:420px;margin-top:18px"><button class="btn" id="help-close" style="grid-column:1/-1">Đã hiểu</button></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div class="credit">Học liệu 3D Toán 8 — Thư ký số toàn năng • 1 tệp HTML, chạy 100% ngoại tuyến, không cần mạng • Hình vẽ bằng canvas tự viết, công thức theo SGK, giáo viên kiểm duyệt</div>
+
+  <!-- ============ PHIẾU IN DỰ PHÒNG ============ -->
+  <div id="print-sheet"></div>
+
+  <script>
+    // =========================================================================
+    // KHU VỰC DỄ CHỈNH SỬA CHO GIÁO VIÊN / AI — THAY KHỐI HÌNH & SỐ ĐO TẠI ĐÂY
+    // Chỉ sửa phần trong dấu " " và các con số, giữ nguyên dấu phẩy và ngoặc
+    // =========================================================================
+    const SQ3 = Math.sqrt(3);
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const triBase = (a) => [[0, a / SQ3], [-a / 2, -a / (2 * SQ3)], [a / 2, -a / (2 * SQ3)]];
+    const rectBase = (a, b) => [[-a / 2, -b / 2], [a / 2, -b / 2], [a / 2, b / 2], [-a / 2, b / 2]];
+
+    // Lăng trụ đứng: đáy là đa giác đều/thoi trong mặt phẳng z = 0, cao H theo trục z
+    function prismGeom(base, H) {
+      const n = base.length;
+      const verts = base.map((p) => [r2(p[0]), r2(p[1]), 0]).concat(base.map((p) => [r2(p[0]), r2(p[1]), r2(H)]));
+      const faces = [{ idx: base.map((_, i) => n - 1 - i), kind: "day" }];
+      faces.push({ idx: base.map((_, i) => n + i), kind: "day" });
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; faces.push({ idx: [i, j, n + j, n + i], kind: "ben" }); }
+      return { verts, faces };
+    }
+    // Hình chóp đều: đáy đa giác đều, đỉnh (0;0;H). H suy ra từ trung đoạn d.
+    function pyramidGeom(base, slant) {
+      const n = base.length, r = inradius(base);
+      const H = r2(Math.sqrt(Math.max(0, slant * slant - r * r)));
+      const verts = base.map((p) => [r2(p[0]), r2(p[1]), 0]).concat([[0, 0, H]]);
+      const faces = [{ idx: base.map((_, i) => i), kind: "day" }];
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; faces.push({ idx: [i, j, n], kind: "ben" }); }
+      return { verts, faces, H, inr: r };
+    }
+    function polyArea(p) { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
+    function polyPerim(p) { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; }
+    function inradius(p) { return (2 * polyArea(p)) / polyPerim(p); }
+
+    const SHOW_CONFIG = {
+      title: "HÌNH HỌC KHÔNG GIAN — TOÁN 8",
+      subject: "Toán 8",
+      topic: "Hình hộp chữ nhật • Lăng trụ đứng • Hình chóp đều",
+      sourceNote: "Học liệu soạn theo yêu cầu cần đạt môn Toán lớp 8 (chủ đề hình hộp chữ nhật, lăng trụ đứng tam giác/tứ giác, hình chóp tam giác đều và tứ giác đều), có hỗ trợ của AI và giáo viên kiểm duyệt.",
+      unit: "cm",
+      printAnswerKey: true,      // true: phiếu in kèm đáp án (giáo viên giữ) — false: phiếu sạch để phát cho học sinh
+      autoSpinSpeed: 0.5,        // vòng/phút khi bật Tự động quay
+      solids: [
+        {
+          id: "hop", name: "Hình hộp chữ nhật", tag: "Đỉnh 8 • Cạnh 12 • Mặt 6", color: "#38bdf8",
+          vertices: 8, edges: 12, faces: 6, kind: "prism", heightKey: "h",
+          dims: [
+            { key: "a", label: "Chiều dài a", min: 1, max: 10, step: 0.5, value: 3 },
+            { key: "b", label: "Chiều rộng b", min: 1, max: 10, step: 0.5, value: 4 },
+            { key: "h", label: "Chiều cao h (cạnh bên c)", min: 1, max: 10, step: 0.5, value: 5 }
+          ],
+          formulaSxq: "S_{xq} = 2(a + b)h", formulaV: "V = a·b·h (SGK viết V = abc, c = chiều cao)",
+          basePoly: (d) => rectBase(d.a, d.b), baseArea: (d) => d.a * d.b, perimeter: (d) => 2 * (d.a + d.b),
+          geom: (d) => prismGeom(rectBase(d.a, d.b), d.h),
+          labels: [{ key: "a", edge: [0, 1] }, { key: "b", edge: [1, 2] }, { key: "h", edge: [0, 4] }]
+        },
+        {
+          id: "lt_tam", name: "Lăng trụ đứng tam giác", tag: "Đỉnh 6 • Cạnh 9 • Mặt 5", color: "#a78bfa",
+          vertices: 6, edges: 9, faces: 5, kind: "prism", heightKey: "d",
+          dims: [
+            { key: "a", label: "Cạnh đáy a (tam giác đều)", min: 2, max: 10, step: 0.5, value: 4 },
+            { key: "d", label: "Chiều cao d (cạnh bên)", min: 1, max: 12, step: 0.5, value: 6 }
+          ],
+          formulaSxq: "S_{xq} = p·d (p = chu vi đáy)", formulaV: "V = S_{đáy}·d",
+          basePoly: (d) => triBase(d.a), baseArea: (d) => (SQ3 * d.a * d.a) / 4, perimeter: (d) => 3 * d.a,
+          geom: (d) => prismGeom(triBase(d.a), d.d),
+          labels: [{ key: "a", edge: [1, 2] }, { key: "d", edge: [0, 3] }],
+          dayNote: "Đáy là tam giác đều cạnh a: S_{đáy} = (√3·a^{2})/4"
+        },
+        {
+          id: "lt_tu", name: "Lăng trụ đứng tứ giác", tag: "Đỉnh 8 • Cạnh 12 • Mặt 6", color: "#34d399",
+          vertices: 8, edges: 12, faces: 6, kind: "prism", heightKey: "d",
+          dims: [
+            { key: "a", label: "Đáy cạnh a", min: 1, max: 10, step: 0.5, value: 3 },
+            { key: "b", label: "Đáy cạnh b", min: 1, max: 10, step: 0.5, value: 5 },
+            { key: "d", label: "Chiều cao d (cạnh bên)", min: 1, max: 12, step: 0.5, value: 6 }
+          ],
+          formulaSxq: "S_{xq} = p·d (p = 2(a + b))", formulaV: "V = S_{đáy}·d",
+          basePoly: (d) => rectBase(d.a, d.b), baseArea: (d) => d.a * d.b, perimeter: (d) => 2 * (d.a + d.b),
+          geom: (d) => prismGeom(rectBase(d.a, d.b), d.d),
+          labels: [{ key: "a", edge: [0, 1] }, { key: "b", edge: [1, 2] }, { key: "d", edge: [0, 4] }],
+          dayNote: "Đáy là hình chữ nhật a × b: S_{đáy} = a·b"
+        },
+        {
+          id: "chop_tam", name: "Hình chóp tam giác đều", tag: "Đỉnh 4 • Cạnh 6 • Mặt 4", color: "#f472b6",
+          vertices: 4, edges: 6, faces: 4, kind: "pyramid", heightKey: "d",
+          dims: [
+            { key: "a", label: "Cạnh đáy a (tam giác đều)", min: 2, max: 8, step: 0.5, value: 6 },
+            { key: "d", label: "Trung đoạn d", min: 3, max: 12, step: 0.5, value: 5 }
+          ],
+          formulaSxq: "S_{xq} = p·d (p = nửa chu vi đáy)", formulaV: "V = (1/3)·S_{đáy}·h",
+          basePoly: (d) => triBase(d.a), baseArea: (d) => (SQ3 * d.a * d.a) / 4, perimeter: (d) => 3 * d.a,
+          geom: (d) => pyramidGeom(triBase(d.a), d.d),
+          labels: [{ key: "a", edge: [1, 2] }, { key: "d", slant: 0 }, { key: "h", height: true }],
+          dayNote: "p = (3a)/2; đường cao h = √(d^{2} − r^{2}) với r = khoảng cách từ tâm đến cạnh đáy"
+        },
+        {
+          id: "chop_tu", name: "Hình chóp tứ giác đều", tag: "Đỉnh 5 • Cạnh 8 • Mặt 5", color: "#fbbf24",
+          vertices: 5, edges: 8, faces: 5, kind: "pyramid", heightKey: "d",
+          dims: [
+            { key: "a", label: "Cạnh đáy a (hình vuông)", min: 2, max: 10, step: 0.5, value: 6 },
+            { key: "d", label: "Trung đoạn d", min: 3, max: 14, step: 0.5, value: 5 }
+          ],
+          formulaSxq: "S_{xq} = p·d (p = nửa chu vi đáy)", formulaV: "V = (1/3)·S_{đáy}·h",
+          basePoly: (d) => rectBase(d.a, d.a), baseArea: (d) => d.a * d.a, perimeter: (d) => 4 * d.a,
+          geom: (d) => pyramidGeom(rectBase(d.a, d.a), d.d),
+          labels: [{ key: "a", edge: [0, 1] }, { key: "d", slant: 0 }, { key: "h", height: true }],
+          dayNote: "p = (4a)/2 = 2a; đường cao h = √(d^{2} − (a/2)^{2})"
+        }
+      ],
+      // Ba câu hỏi khám phá — q / answer / explain là hàm theo khối đang chọn
+      // để lời giải luôn dùng đúng công thức SGK của khối đó.
+      quiz: [
+        {
+          key: "scale",
+          q: (s) => "Gấp đôi MỌI kích thước của " + s.name.toLowerCase() + " đang chọn thì DIỆN TÍCH XUNG QUANH gấp lên mấy lần? THỂ TÍCH gấp lên mấy lần?",
+          answer: (s) => "4 và 8",
+          explain: (s) => "Nhân mọi kích thước với 2: diện tích (tích của hai độ dài) gấp 2^{2} = 4 lần, thể tích (tích của ba độ dài) gấp 2^{3} = 8 lần. "
+            + (s.id === "hop"
+              ? "Thật vậy: S_{xq} = 2(a + b)·h → 2(2a + 2b)·(2h) = 4·2(a + b)h; V = a·b·h → (2a)(2b)(2h) = 8·a·b·h."
+              : s.kind === "prism"
+                ? "Thật vậy: S_{xq} = p·d với p gấp 2 và d gấp 2 nên S_{xq} gấp 4; V = S_{đáy}·d với S_{đáy} gấp 4 và d gấp 2 nên V gấp 8."
+                : "Thật vậy: S_{xq} = p·d với p (nửa chu vi đáy) gấp 2 và trung đoạn d gấp 2 nên S_{xq} gấp 4; S_{đáy} gấp 4 và đường cao h = √(d^{2} − r^{2}) cũng gấp 2 nên V = (1/3)·S_{đáy}·h gấp 8.")
+        },
+        {
+          key: "height",
+          q: (s) => "Chỉ tăng " + (s.kind === "pyramid" ? "TRUNG ĐOẠN d" : "CHIỀU CAO " + s.heightKey.toUpperCase()) + " lên 3 lần, giữ nguyên đáy: diện tích xung quanh và thể tích thay đổi thế nào?",
+          answer: (s) => s.kind === "pyramid" ? "S_{xq} gấp 3 lần, thể tích KHÔNG gấp 3" : "cùng gấp 3 lần",
+          explain: (s) => s.id === "hop"
+            ? "S_{xq} = 2(a + b)·h và V = a·b·h đều bậc nhất theo h, nên cả hai cùng gấp 3 lần (a, b không đổi)."
+            : s.kind === "prism"
+              ? "S_{xq} = p·d và V = S_{đáy}·d đều bậc nhất theo chiều cao d, nên cả hai cùng gấp 3 lần (đáy không đổi thì p và S_{đáy} không đổi)."
+              : "S_{xq} = p·d bậc nhất theo trung đoạn nên gấp đúng 3 lần. Nhưng đường cao h = √(d^{2} − r^{2}) không gấp 3 khi d gấp 3, vì vậy V = (1/3)·S_{đáy}·h tăng lên nhưng CHƯA tới 3 lần."
+        },
+        {
+          key: "euler",
+          q: (s) => "Với khối đang chọn, tính ĐỈNH + MẶT − CẠNH bằng bao nhiêu?",
+          answer: (s) => "2",
+          explain: (s) => "Hệ thức Ơ-le cho khối đa diện lồi: Đ + M − C = 2 (tương đương Đ − C + M = 2). Với " + s.name.toLowerCase() + " thì Đ + M − C = " + s.vertices + " + " + s.faces + " − " + s.edges + " = 2."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // BỘ MÁY VẬN HÀNH — không cần sửa khối này khi chỉ đổi số đo / thêm khối
+    // =========================================================================
+    const CFG = SHOW_CONFIG;
+    const U = CFG.unit || "cm";
+    const $ = (id) => document.getElementById(id);
+    function el(tag, cls, text) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    // Viết công thức HTML sạch: "^{2}" -> sup, "_{xq}" -> sub (không dùng innerHTML)
+    function TXT(v, s) { return typeof v === "function" ? String(v(s)) : String(v); }
+    function tex(str) {
+      const frag = document.createDocumentFragment();
+      const rx = /([\^_])\{([^}]*)\}/g;
+      let i = 0, m;
+      while ((m = rx.exec(str))) {
+        if (m.index > i) frag.appendChild(document.createTextNode(str.slice(i, m.index)));
+        frag.appendChild(el(m[1] === "^" ? "sup" : "sub", null, m[2]));
+        i = m.index + m[0].length;
+      }
+      if (i < str.length) frag.appendChild(document.createTextNode(str.slice(i)));
+      return frag;
+    }
+    function line(cls, label, formula) {
+      const d = el("div", cls);
+      if (label) { const b = el("b", null, label + " — "); d.appendChild(b); }
+      d.appendChild(tex(formula));
+      return d;
+    }
+    function fmt(x, dec) {
+      if (typeof x !== "number" || !isFinite(x)) return "—";
+      const d = dec === undefined ? 2 : dec;
+      let s = x.toFixed(d);
+      if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+      return s.replace(".", ",");
+    }
+    const norm3 = (v) => { const L = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / L, v[1] / L, v[2] / L]; };
+    const LIGHT = norm3([-0.42, -0.72, 0.55]);
+
+    const state = {
+      solidId: CFG.solids[0].id,
+      dims: {},
+      view: "3d", fold: 0, foldTo: 0,
+      yaw: 0.72, pitch: 0.34, zoom: 100, spin: false,
+      labels: true, fill: true, wire: false, dashed: true, diag: false, section: false, secH: 2,
+      muted: false, frozen: false, answerKey: CFG.printAnswerKey !== false,
+      quizOpen: [false, false, false], quizGiven: ["", "", ""], logs: []
+    };
+
+    const solid = () => CFG.solids.find((s) => s.id === state.solidId) || CFG.solids[0];
+    function defaultDims(s) { const o = {}; s.dims.forEach((d) => { o[d.key] = d.value; }); return o; }
+    function dimsKey(s) { return s.dims.map((d) => d.key + "=" + state.dims[d.key]).join(","); }
+
+    // ---------- MÔ HÌNH: đỉnh, mặt, cạnh ----------
+    let _model = { key: "", g: null };
+    function model() {
+      const s = solid(), key = s.id + "|" + dimsKey(s);
+      if (_model.key === key && _model.g) return _model.g;
+      const g = s.geom(state.dims);
+      const n = g.verts.length;
+      let cx = 0, cy = 0, cz = 0;
+      g.verts.forEach((p) => { cx += p[0]; cy += p[1]; cz += p[2]; });
+      const cen = [cx / n, cy / n, cz / n];      g.faces.forEach((f) => {
+        const a = g.verts[f.idx[0]], b = g.verts[f.idx[1]], c = g.verts[f.idx[2]];
+        const nv = faceNormal([a, b, c]);
+        const mid = polyCenter(f.idx.map((i) => g.verts[i]));
+        if (nv[0] * (mid[0] - cen[0]) + nv[1] * (mid[1] - cen[1]) + nv[2] * (mid[2] - cen[2]) < 0) f.idx.reverse();
+      });
+      const map = {}; g.edges = [];
+      g.faces.forEach((f, fi) => {
+        f.idx.forEach((vi, k) => {
+          const vj = f.idx[(k + 1) % f.idx.length];
+          const id = Math.min(vi, vj) + "-" + Math.max(vi, vj);
+          if (!map[id]) { map[id] = { i: Math.min(vi, vj), j: Math.max(vi, vj), fa: [], len: Math.hypot(g.verts[vi][0] - g.verts[vj][0], g.verts[vi][1] - g.verts[vj][1], g.verts[vi][2] - g.verts[vj][2]) }; g.edges.push(map[id]); }
+          map[id].fa.push(fi);
+        });
+      });
+      g.center = cen;
+      g.radius = Math.max(...g.verts.map((p) => Math.hypot(p[0] - cen[0], p[1] - cen[1], p[2] - cen[2])));
+      g.height = Math.max(...g.verts.map((p) => p[2])) - Math.min(...g.verts.map((p) => p[2]));
+      state.counts = { D: n, C: g.edges.length, M: g.faces.length };
+      _model = { key: key, g: g };
+      return g;
+    }
+    function faceNormal(pts) {
+      const u = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]];
+      const w = [pts[2][0] - pts[0][0], pts[2][1] - pts[0][1], pts[2][2] - pts[0][2]];
+      return norm3([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
+    }
+    function polyCenter(pts) {
+      let x = 0, y = 0, z = 0;
+      pts.forEach((p) => { x += p[0]; y += p[1]; z += p[2]; });
+      return [x / pts.length, y / pts.length, z / pts.length];
+    }
+
+    // ---------- TOÁN: Sxq, S toàn phần, V + các bước thay số ----------
+    function compute(sol, dims) {
+      const s = sol || solid();
+      const D = dims || state.dims;
+      const base = s.basePoly(D);
+      const p = s.perimeter(D);
+      const S = s.baseArea(D);
+      const kind = s.kind;
+      const inr = inradius(base);
+      let height, sxq, stp, v, slant = 0, valid = true, note = "";
+      if (kind === "pyramid") {
+        slant = D[s.heightKey];
+        height = Math.sqrt(Math.max(0, slant * slant - inr * inr));
+        if (slant <= inr) { valid = false; note = "Trung đoạn d phải lớn hơn khoảng cách từ tâm tới cạnh đáy (r = " + fmt(inr) + " " + U + ") thì hình chóp mới tồn tại."; }
+        sxq = (p / 2) * slant;
+        stp = sxq + S;
+        v = (S * height) / 3;
+      } else {
+        height = D[s.heightKey];
+        sxq = p * height;
+        stp = sxq + 2 * S;
+        v = S * height;
+      }
+      const rows = [];
+      const nb = base.length;
+      const isTri = nb === 3;
+      if (kind === "prism") {
+        const hk = s.heightKey;
+        const sxqExpr = isTri ? "p·" + hk + " = " + fmt(p) + "·" + fmt(height)
+          : "2(a + b)·" + hk + " = 2(" + fmt(D.a) + " + " + fmt(D.b) + ")·" + fmt(height);
+        const vExpr = isTri ? "S_{đáy}·" + hk + " = " + fmt(S) + "·" + fmt(height)
+          : "a·b·" + hk + " = " + fmt(D.a) + "·" + fmt(D.b) + "·" + fmt(height);
+        rows.push({ k: "Chu vi đáy", t: "p = " + (isTri ? "3a = 3·" + fmt(D.a) : "2(a + b) = 2(" + fmt(D.a) + " + " + fmt(D.b) + ")") + " = " + fmt(p) + " " + U });
+        rows.push({ k: "S xung quanh", t: "S_{xq} = " + sxqExpr + " = " + fmt(sxq) + " " + U + "^{2}" });
+        rows.push({ k: "S một đáy", t: isTri ? "S_{đáy} = (√3·a^{2})/4 = (√3·" + fmt(D.a) + "^{2})/4 = " + fmt(S) + " " + U + "^{2}" : "S_{đáy} = a·b = " + fmt(D.a) + "·" + fmt(D.b) + " = " + fmt(S) + " " + U + "^{2}" });
+        rows.push({ k: "S toàn phần", t: "S_{tp} = S_{xq} + 2·S_{đáy} = " + fmt(sxq) + " + 2·" + fmt(S) + " = " + fmt(stp) + " " + U + "^{2}" });
+        rows.push({ k: "Thể tích", t: "V = " + vExpr + " = " + fmt(v) + " " + U + "^{3}" });
+      } else {
+        rows.push({ k: "Nửa chu vi đáy", t: "p = (" + nb + "a)/2 = (" + nb + "·" + fmt(D.a) + ")/2 = " + fmt(p / 2) + " " + U });
+        rows.push({ k: "S xung quanh", t: "S_{xq} = p·d = " + fmt(p / 2) + "·" + fmt(slant) + " = " + fmt(sxq) + " " + U + "^{2}" });
+        rows.push({ k: "S một đáy", t: isTri ? "S_{đáy} = (√3·a^{2})/4 = (√3·" + fmt(D.a) + "^{2})/4 = " + fmt(S) + " " + U + "^{2}" : "S_{đáy} = a^{2} = " + fmt(D.a) + "^{2} = " + fmt(S) + " " + U + "^{2}" });
+        rows.push({ k: "Đường cao", t: "h = √(d^{2} − r^{2}) = √(" + fmt(slant) + "^{2} − " + fmt(inr) + "^{2}) = " + fmt(height) + " " + U });
+        rows.push({ k: "Thể tích", t: "V = (1/3)·S_{đáy}·h = (1/3)·" + fmt(S) + "·" + fmt(height) + " = " + fmt(v) + " " + U + "^{3}" });
+        rows.push({ k: "S toàn phần", t: "S_{tp} = S_{xq} + S_{đáy} = " + fmt(sxq) + " + " + fmt(S) + " = " + fmt(stp) + " " + U + "^{2}" });
+      }
+      const cnt = geomCounts(s.geom(D));
+      const diagName = kind === "prism" ? (nb >= 4 ? "Đường chéo hình hộp" : "Đường chéo mặt bên") : (nb >= 4 ? "Đường chéo đáy" : "Cạnh bên");
+      const diag = kind === "prism"
+        ? (nb >= 4 ? Math.hypot(D.a, D.b || 0, height) : Math.hypot(D.a, height))
+        : (nb >= 4 ? Math.SQRT2 * D.a : Math.sqrt(Math.max(0, slant * slant + (D.a * D.a) / 4)));
+      return {
+        id: s.id, name: s.name, kind: kind, p: p, halfP: p / 2, S: S, sxq: sxq, stp: stp, v: v,
+        height: height, slant: slant, inradius: inr, valid: valid, note: note, rows: rows,
+        counts: { D: cnt.D, C: cnt.C, M: cnt.M },
+        euler: cnt.D + cnt.M - cnt.C,
+        diag: diag, diagName: diagName
+      };
+    }
+    function geomCounts(g) {
+      const set = {};
+      g.faces.forEach((f) => f.idx.forEach((vi, k) => {
+        const vj = f.idx[(k + 1) % f.idx.length];
+        set[Math.min(vi, vj) + "-" + Math.max(vi, vj)] = 1;
+      }));
+      return { D: g.verts.length, C: Object.keys(set).length, M: g.faces.length };
+    }
+
+    // ---------- MẶT CẮT SONG SONG ĐÁY ----------
+    function sectionAt(z) {
+      const g = model(), lo = Math.min(...g.verts.map((p) => p[2])), hi = Math.max(...g.verts.map((p) => p[2]));
+      const eps = (hi - lo) * 0.004;
+      const zc = Math.min(hi - eps, Math.max(lo + eps, z));
+      const pts = [];
+      g.edges.forEach((e) => {
+        const A = g.verts[e.i], B = g.verts[e.j];
+        if ((A[2] - zc) * (B[2] - zc) < 0) {
+          const t = (zc - A[2]) / (B[2] - A[2]);
+          pts.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, zc]);
+        }
+      });
+      if (pts.length < 3) return null;
+      const c = polyCenter(pts);
+      pts.sort((m, n) => Math.atan2(m[1] - c[1], m[0] - c[0]) - Math.atan2(n[1] - c[1], n[0] - c[0]));
+      const flat = pts.map((p) => [p[0], p[1]]);
+      const k = solid().kind === "pyramid" ? (hi - zc) / (hi - lo) : 1;
+      return { pts: pts, area: polyArea(flat), perim: polyPerim(flat), n: pts.length, z: zc, k: k };
+    }
+
+    // ---------- RENDERER 3D TỰ VIẾT (canvas, không dùng thư viện ngoài) ----------
+    let W = 800, Hc = 460, SC = 1, dirty = true;
+    const cv = $("view"), ctx = cv.getContext("2d");
+    function sizeCanvas() {
+      const box = $("canvas-wrap");
+      const w = Math.max(240, box.clientWidth), h = Math.max(200, box.clientHeight);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cv.style.width === w + "px" && cv.style.height === h + "px") return;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      cv.style.width = w + "px"; cv.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      W = w; Hc = h; dirty = true;
+    }
+    function rotPt(p) {
+      const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw), cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+      const x1 = p[0] * cy - p[1] * sy, y1 = p[0] * sy + p[1] * cy;
+      return [x1, y1 * cp - p[2] * sp, y1 * sp + p[2] * cp];
+    }
+    function toScreen(r) { return [W / 2 + r[0] * SC, Hc / 2 - r[2] * SC, r[1]]; }
+    function shade(hex, k) {
+      const m = hex.replace("#", "");
+      const r = parseInt(m.slice(0, 2), 16), g = parseInt(m.slice(2, 4), 16), b = parseInt(m.slice(4, 6), 16);
+      const c = (x) => Math.max(0, Math.min(255, Math.round(x)));
+      return "rgb(" + c(r * k + 12) + "," + c(g * k + 16) + "," + c(b * k + 26) + ")";
+    }
+    function drawGrid() {
+      ctx.save();
+      ctx.strokeStyle = "rgba(148,163,184,.08)"; ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 46) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, Hc); ctx.stroke(); }
+      for (let y = 0; y < Hc; y += 46) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
+      ctx.restore();
+    }
+    function draw() {
+      const s = solid(), g = model(), C = compute();
+      ctx.clearRect(0, 0, W, Hc);
+      drawGrid();
+      const fold = state.fold, eF = ease(fold);
+      SC = Math.min(W, Hc) * 0.40 / Math.max(2, g.radius) * (state.zoom / 100);
+      const rc = g.verts.map((p) => rotPt([p[0] - g.center[0], p[1] - g.center[1], p[2] - g.center[2]]));
+      const scr = rc.map((p) => toScreen(p));
+      const net = fold > 0.001 ? netScreen() : null;
+      // --- mặt ---
+      const order = g.faces.map((f, i) => i).sort((a, b) => meanDepth(g.faces[b], rc) - meanDepth(g.faces[a], rc));
+      const front = g.faces.map((f) => {
+        const p0 = rc[f.idx[0]], p1 = rc[f.idx[1]], p2 = rc[f.idx[2]];
+        const nv = faceNormal([p0, p1, p2]);
+        return { nv: nv, isFront: nv[1] < 0 };
+      });
+      order.forEach((fi) => {
+        const f = g.faces[fi];
+        const poly = f.idx.map((vi, pos) => {
+          if (!net) return [scr[vi][0], scr[vi][1]];
+          const np = net[fi];
+          return np && np.mapped[pos] ? mixPoint([scr[vi][0], scr[vi][1]], np.mapped[pos], eF) : [scr[vi][0], scr[vi][1]];
+        });
+        ctx.beginPath();
+        poly.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.closePath();
+        if (state.fill && !state.wire) {
+          const lam = Math.max(0, front[fi].nv[0] * LIGHT[0] + front[fi].nv[1] * LIGHT[1] + front[fi].nv[2] * LIGHT[2]);
+          let k = front[fi].isFront ? 0.34 + 0.66 * lam : 0.16 + 0.12 * lam;
+          let al = front[fi].isFront ? 0.94 : 0.35;
+          if (eF > 0.01) { k += ((front[fi].isFront ? 0.78 : 0.6) - k) * eF; al += (0.97 - al) * eF; }
+          ctx.fillStyle = shade(f.kind === "day" ? "#f2a15c" : s.color, k);
+          ctx.globalAlpha = al;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.strokeStyle = state.wire ? "#7dd3fc" : "rgba(226,232,240,.75)";
+        ctx.lineWidth = state.wire ? 1.6 : 1.4;
+        if (!(state.wire && !front[fi].isFront)) ctx.stroke();
+      });
+      // --- cạnh bị che (nét đứt) khi khung dây ---
+      if (state.wire && state.dashed && fold < 0.4) {
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "rgba(148,163,184,.72)"; ctx.lineWidth = 1.1;
+        g.edges.forEach((e) => {
+          const hidden = e.fa.length === 2 && front[e.fa[0]].isFront === false && front[e.fa[1]].isFront === false;
+          if (!hidden) return;
+          ctx.beginPath(); ctx.moveTo(scr[e.i][0], scr[e.i][1]); ctx.lineTo(scr[e.j][0], scr[e.j][1]); ctx.stroke();
+        });
+        ctx.restore();
+      }
+      // --- đỉnh ---
+      if (!state.wire && fold < 0.5) {
+        ctx.fillStyle = "#e2e8f0";
+        scr.forEach((p) => { ctx.beginPath(); ctx.arc(p[0], p[1], 2.6, 0, 6.284); ctx.fill(); });
+      }
+      // --- đường chéo ---
+      if (state.diag && fold < 0.2) {
+        ctx.save(); ctx.setLineDash([2, 3]); ctx.lineWidth = 1.3; ctx.strokeStyle = "#f472b6";
+        extraLines(s, g).forEach((L) => {
+          const a = toScreen(rotPt([L.a[0] - g.center[0], L.a[1] - g.center[1], L.a[2] - g.center[2]]));
+          const b = toScreen(rotPt([L.b[0] - g.center[0], L.b[1] - g.center[1], L.b[2] - g.center[2]]));
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        });
+        ctx.restore();
+      }
+      // --- mặt cắt ---
+      if (state.section && fold < 0.2) {
+        const sec = sectionAt(state.secH);
+        if (sec) {
+          ctx.beginPath();
+          sec.pts.forEach((p, i) => {
+            const q = toScreen(rotPt([p[0] - g.center[0], p[1] - g.center[1], p[2] - g.center[2]]));
+            i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
+          });
+          ctx.closePath();
+          ctx.fillStyle = "rgba(34,197,94,.30)"; ctx.fill();
+          ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 2; ctx.stroke();
+        }
+      }
+      // --- nhãn kích thước ---
+      if (state.labels) {
+        ctx.save();
+        ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        if (fold < 0.5) labelAnchors(s, g, C).forEach((L) => {
+          const q = toScreen(rotPt([L.p[0] - g.center[0], L.p[1] - g.center[1], L.p[2] - g.center[2]]));
+          const t = L.text;
+          ctx.fillStyle = "rgba(2,6,23,.78)";
+          const w = ctx.measureText(t).width;
+          ctx.fillRect(q[0] - w / 2 - 5, q[1] - 9, w + 10, 18);
+          ctx.fillStyle = L.color || "#fde68a";
+          ctx.fillText(t, q[0], q[1]);
+        });
+        if (fold > 0.55 && net) net.forEach((nf) => {
+          if (!nf || !nf.label) return;
+          ctx.fillStyle = "#eaf6ff"; ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
+          ctx.fillText(nf.label, nf.cx, nf.cy);
+        });
+        ctx.restore();
+      }
+      if (fold > 0.55 && net) {
+        ctx.save();
+        ctx.font = "800 13px 'Segoe UI', system-ui, sans-serif"; ctx.textAlign = "left";
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText("Tổng diện tích các mặt = S toàn phần = " + fmt(C.stp) + " " + U + "²", 14, Hc - 14);
+        ctx.restore();
+      }
+    }
+    function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function meanDepth(f, rc) { let d = 0; f.idx.forEach((i) => { d += rc[i][1]; }); return d / f.idx.length; }
+    function mixPoint(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+
+    // ---------- NHÃN + ĐƯỜNG CHÉO THEO TỪNG KHỐI ----------
+    function labelAnchors(s, g, C) {
+      const out = [], D = state.dims;
+      const valOf = (k) => k === "h" && s.kind === "pyramid" ? C.height : D[k];
+      s.labels.forEach((L) => {
+        if (L.edge) {
+          const A = g.verts[L.edge[0]], B = g.verts[L.edge[1]];
+          out.push({ p: [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], text: L.key + " = " + fmt(valOf(L.key)) + " " + U });
+        } else if (typeof L.slant === "number") {
+          const n = s.kind === "pyramid" ? g.verts.length - 1 : 0;
+          const A = g.verts[L.slant], B = g.verts[(L.slant + 1) % n], apex = g.verts[g.verts.length - 1];
+          out.push({ p: [(A[0] + B[0] + 2 * apex[0]) / 4, (A[1] + B[1] + 2 * apex[1]) / 4, (A[2] + B[2] + 2 * apex[2]) / 4], text: "d = " + fmt(D.d) + " " + U, color: "#fbcfe8" });
+        } else if (L.height) {
+          const apex = g.verts[g.verts.length - 1];
+          const nb = s.kind === "pyramid" ? g.verts.length - 1 : g.verts.length / 2;
+          const c = polyCenter(g.verts.slice(0, nb));
+          out.push({ p: [(c[0] + apex[0]) / 2, (c[1] + apex[1]) / 2, (c[2] + apex[2]) / 2], text: "h = " + fmt(C.height) + " " + U, color: "#bbf7d0" });
+        }
+      });
+      return out;
+    }
+    function extraLines(s, g) {
+      const out = [];
+      const nb = g.verts.filter((p) => Math.abs(p[2] - Math.min(...g.verts.map((q) => q[2]))) < 1e-6).length;
+      if (s.kind === "pyramid") {
+        for (let i = 0; i < nb; i++) for (let j = i + 2; j < nb; j++) {
+          if (j === nb - 1 && i === 0) continue;
+          out.push({ a: g.verts[i], b: g.verts[j] });
+        }
+        const apex = g.verts[g.verts.length - 1], c = polyCenter(g.verts.slice(0, nb));
+        out.push({ a: apex, b: c });
+      } else {
+        let any = false;
+        for (let i = 0; i < nb; i++) for (let j = 0; j < nb; j++) {
+          if (j === i || j === (i + 1) % nb || j === (i - 1 + nb) % nb) continue;
+          out.push({ a: g.verts[i], b: g.verts[nb + j] }); any = true;
+        }
+        if (!any) for (let i = 0; i < nb; i++) { const j = (i + 1) % nb; out.push({ a: g.verts[i], b: g.verts[nb + j] }, { a: g.verts[j], b: g.verts[nb + i] }); }
+      }
+      return out;
+    }
+
+    // ---------- TRẢI MẶT (NET) ----------
+    function mapPolyToEdge(poly, P0, P1, side) {
+      const dx = P1[0] - P0[0], dy = P1[1] - P0[1], L = Math.hypot(dx, dy) || 1;
+      const ux = dx / L, uy = dy / L;
+      const wx = poly[1][0] - poly[0][0], wy = poly[1][1] - poly[0][1], WL = Math.hypot(wx, wy) || 1;
+      const rx = (ux * wx + uy * wy) / WL, ry = (uy * wx - ux * wy) / WL; // quay cạnh 0 của poly trùng P0->P1
+      let pts = poly.map((p) => {
+        const vx = p[0] - poly[0][0], vy = p[1] - poly[0][1];
+        return [P0[0] + vx * rx - vy * ry, P0[1] + vx * ry + vy * rx];
+      });
+      const mean = polyCenter(pts);
+      const off = (mean[0] - P0[0]) * (-uy) + (mean[1] - P0[1]) * ux; // phần tử bên trái đường P0->P1
+      if (Math.sign(off) !== Math.sign(side)) pts = pts.map((p) => reflect(p, P0, ux, uy));
+      return pts;
+    }
+    function reflect(p, O, ux, uy) {
+      const vx = p[0] - O[0], vy = p[1] - O[1];
+      const a = vx * ux + vy * uy, b = vx * (-uy) + vy * ux;
+      return [O[0] + a * ux + b * uy, O[1] + a * uy - b * ux];
+    }
+    let _net = { key: "", data: null };
+    function netLayoutFor(s, D) {
+      const key = s.id + "|" + s.dims.map((d) => d.key + "=" + D[d.key]).join(",");
+      if (_net.key === key && _net.data) return _net.data;
+      const base = s.basePoly(D), n = base.length, faces = [];
+      const push = (f) => { faces[f.faceIdx] = f; };
+      if (s.kind === "prism") {
+        const H = D[s.heightKey], Ls = [];
+        for (let i = 0; i < n; i++) { const A = base[i], B = base[(i + 1) % n]; Ls.push(Math.hypot(B[0] - A[0], B[1] - A[1])); }
+        let x = 0;
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          push({ faceIdx: 2 + i, kind: "ben", area: Ls[i] * H,
+            byVert: [[i, [x, 0]], [j, [x + Ls[i], 0]], [n + j, [x + Ls[i], H]], [n + i, [x, H]]] });
+          x += Ls[i];
+        }
+        const low = mapPolyToEdge(base, [0, 0], [Ls[0], 0], -1), up = mapPolyToEdge(base, [0, H], [Ls[0], H], 1);
+        push({ faceIdx: 0, kind: "day", area: polyArea(base), byVert: base.map((_, i) => [i, low[i]]) });
+        push({ faceIdx: 1, kind: "day", area: polyArea(base), byVert: base.map((_, i) => [n + i, up[i]]) });
+      } else {
+        push({ faceIdx: 0, kind: "day", area: polyArea(base), byVert: base.map((p, i) => [i, [p[0], p[1]]]) });
+        const slant = D[s.heightKey];
+        for (let i = 0; i < n; i++) {
+          const A = base[i], B = base[(i + 1) % n], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+          const ox = (B[1] - A[1]) / L, oy = -(B[0] - A[0]) / L;
+          push({ faceIdx: 1 + i, kind: "ben", area: (L * slant) / 2,
+            byVert: [[i, [A[0], A[1]]], [(i + 1) % n, [B[0], B[1]]], [n, [(A[0] + B[0]) / 2 + ox * slant, (A[1] + B[1]) / 2 + oy * slant]]] });
+        }
+      }
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      faces.forEach((f) => f && f.byVert.forEach((p) => { x0 = Math.min(x0, p[1][0]); x1 = Math.max(x1, p[1][0]); y0 = Math.min(y0, p[1][1]); y1 = Math.max(y1, p[1][1]); }));
+      const data = { faces: faces, bbox: { x0: x0, y0: y0, x1: x1, y1: y1 } };
+      _net = { key: key, data: data };
+      return data;
+    }
+    function netScreen() {
+      const s = solid(), g = model(), L = netLayoutFor(s, state.dims);
+      const bw = Math.max(0.5, L.bbox.x1 - L.bbox.x0), bh = Math.max(0.5, L.bbox.y1 - L.bbox.y0);
+      const k = Math.min((W * 0.78) / bw, (Hc * 0.74) / bh);
+      const ox = W / 2 - k * (L.bbox.x0 + bw / 2), oy = Hc / 2 + k * (L.bbox.y0 + bh / 2);
+      return L.faces.map((f, fi) => {
+        if (!f) return null;
+        const byV = {};
+        f.byVert.forEach((p) => { byV[p[0]] = [ox + p[1][0] * k, oy - p[1][1] * k]; });
+        const mapped = g.faces[fi].idx.map((vi) => byV[vi]);
+        const c = polyCenter(mapped);
+        return { mapped: mapped, kind: f.kind, cx: c[0], cy: c[1], label: fmt(f.area) + " " + U + "²" };
+      });
+    }
+    function drawNetTo(canvas, w, h, s, D) {
+      const c = canvas.getContext("2d");
+      canvas.width = w; canvas.height = h;
+      c.fillStyle = "#fff"; c.fillRect(0, 0, w, h);
+      const L = netLayoutFor(s, D);
+      const bw = Math.max(0.5, L.bbox.x1 - L.bbox.x0), bh = Math.max(0.5, L.bbox.y1 - L.bbox.y0);
+      const k = Math.min((w * 0.86) / bw, (h * 0.82) / bh);
+      const ox = w / 2 - k * (L.bbox.x0 + bw / 2), oy = h / 2 + k * (L.bbox.y0 + bh / 2);
+      c.strokeStyle = "#111"; c.lineWidth = 2; c.fillStyle = "#f1f5f9";
+      c.font = "700 " + Math.max(11, Math.round(k * 0.42)) + "px 'Times New Roman', serif";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      L.faces.forEach((f) => {
+        if (!f) return;
+        c.beginPath();
+        f.byVert.forEach((p, i) => {
+          const X = ox + p[1][0] * k, Y = oy - p[1][1] * k;
+          i ? c.lineTo(X, Y) : c.moveTo(X, Y);
+        });
+        c.closePath();
+        c.fillStyle = f.kind === "day" ? "#e2e8f0" : "#f8fafc";
+        c.fill(); c.stroke();
+        const cc = polyCenter(f.byVert.map((p) => [ox + p[1][0] * k, oy - p[1][1] * k]));
+        c.fillStyle = "#0f172a";
+        c.fillText((f.kind === "day" ? "đáy " : "") + fmt(f.area) + " " + U + "²", cc[0], cc[1]);
+      });
+      return canvas.toDataURL("image/png");
+    }
+
+    // ---------- ÂM THANH TỰ SINH (WebAudio, không dùng tệp âm thanh) ----------
+    let actx = null;
+    function tone(freq, start, dur, type, vol) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!actx) actx = new Ctx();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "sine";
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, actx.currentTime + start);
+      g.gain.exponentialRampToValueAtTime(vol || 0.1, actx.currentTime + start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + start + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(actx.currentTime + start);
+      o.stop(actx.currentTime + start + dur + 0.04);
+    }
+    function beep(kind) {
+      if (state.muted) return;
+      try {
+        if (!actx && (window.AudioContext || window.webkitAudioContext)) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx && actx.state === "suspended" && actx.resume) actx.resume();
+        if (kind === "switch") { tone(660, 0, 0.08, "triangle", 0.09); tone(880, 0.07, 0.09, "triangle", 0.09); }
+        else if (kind === "ok") { tone(700, 0, 0.1); tone(1050, 0.1, 0.16); }
+        else if (kind === "bad") { tone(300, 0, 0.18, "sawtooth", 0.07); }
+        else if (kind === "fold") { tone(420, 0, 0.1, "sine", 0.07); tone(560, 0.09, 0.12, "sine", 0.07); }
+      } catch (e) { /* trình duyệt chặn audio thì bỏ qua, không hỏng tiết học */ }
+    }
+
+    // ---------- NÚT / THANH TRƯỢT / BẢNG ----------
+    function renderChips() {
+      const box = $("chips");
+      box.innerHTML = "";
+      CFG.solids.forEach((s) => {
+        const b = el("button", "chip" + (s.id === state.solidId ? " on" : ""));
+        b.appendChild(document.createTextNode(s.name));
+        b.appendChild(el("span", null, s.tag));
+        b.title = s.name + " — nhấn phím " + (CFG.solids.indexOf(s) + 1);
+        b.onclick = () => setSolid(s.id);
+        box.appendChild(b);
+      });
+    }
+    function renderDims() {
+      const box = $("dims");
+      box.innerHTML = "";
+      solid().dims.forEach((d) => {
+        const wrap = el("div", "dim");
+        const lab = el("div", "dlab");
+        lab.appendChild(el("span", null, d.label));
+        const val = el("span", "dval", fmt(state.dims[d.key]) + " " + U);
+        lab.appendChild(val);
+        const inp = document.createElement("input");
+        inp.type = "range"; inp.min = d.min; inp.max = d.max; inp.step = d.step; inp.value = state.dims[d.key];
+        inp.dataset.key = d.key;
+        inp.oninput = () => setDim(d.key, Number(inp.value));
+        wrap.append(lab, inp);
+        box.appendChild(wrap);
+      });
+    }
+    const CHECKS = [
+      ["labels", "Hiện nhãn kích thước"], ["fill", "Tô mặt"], ["wire", "Khung dây (wireframe)"],
+      ["dashed", "Cạnh bị che nét đứt"], ["diag", "Hiện đường chéo"], ["section", "Mặt cắt song song đáy"]
+    ];
+    function renderChecks() {
+      const box = $("checks");
+      box.innerHTML = "";
+      CHECKS.forEach(([k, label]) => {
+        const lab = el("label");
+        const inp = document.createElement("input");
+        inp.type = "checkbox"; inp.checked = !!state[k]; inp.dataset.flag = k;
+        inp.onchange = () => setFlag(k, inp.checked);
+        lab.append(inp, document.createTextNode(label));
+        box.appendChild(lab);
+      });
+      $("btn-spin").classList.toggle("on", state.spin);
+      $("btn-net").classList.toggle("on", state.view === "net");
+    }
+    function renderTable(C) {
+      const t = $("tbl");
+      t.innerHTML = "";
+      const head = el("tr");
+      ["Đại lượng", "Cách tính với số đo hiện tại", "Kết quả"].forEach((h) => head.appendChild(el("th", null, h)));
+      t.appendChild(head);
+      C.rows.forEach((r) => {
+        const tr = el("tr");
+        tr.appendChild(el("td", null, r.k));
+        const cell = el("td", "f");
+        cell.appendChild(tex(r.t));
+        tr.appendChild(cell);
+        tr.appendChild(el("td", "num", (r.t.split("=").pop() || "").trim()));
+        t.appendChild(tr);
+      });
+      const e = $("euler-line");
+      e.innerHTML = "";
+      e.className = "euler " + (C.euler === 2 ? "ok" : "bad");
+      e.appendChild(tex("Hệ thức Ơ-le: Đ + M − C = " + C.counts.D + " + " + C.counts.M + " − " + C.counts.C + " = " + C.euler + (C.euler === 2 ? "  ✓ đúng" : "  ✗ kiểm lại đếm")));
+      const w = $("warn-line");
+      w.classList.toggle("hidden", C.valid);
+      w.textContent = C.note || "";
+    }
+    function renderReadout(C) {
+      const box = $("readout");
+      box.innerHTML = "";
+      const s = solid();
+      const c1 = el("div", "rcard");
+      c1.appendChild(el("h4", null, "DIỆN TÍCH XUNG QUANH"));
+      c1.appendChild(line("rline", null, s.formulaSxq));
+      c1.appendChild(line("rline", "Thay số", C.rows[1].t));
+      box.appendChild(c1);
+      const c2 = el("div", "rcard");
+      c2.appendChild(el("h4", null, "THỂ TÍCH"));
+      c2.appendChild(line("rline", null, s.formulaV));
+      c2.appendChild(line("rline", "Thay số", C.rows[s.kind === "pyramid" ? 4 : 4].t));
+      box.appendChild(c2);
+      const c3 = el("div", "rcard");
+      c3.appendChild(el("h4", null, "ĐỈNH • CẠNH • MẶT"));
+      const row = el("div", "rcount");
+      [["Đỉnh", C.counts.D], ["Cạnh", C.counts.C], ["Mặt", C.counts.M]].forEach(([k, v]) => {
+        const pill = el("span", "pill");
+        pill.appendChild(document.createTextNode(k + " "));
+        pill.appendChild(el("b", null, v));
+        row.appendChild(pill);
+      });
+      c3.appendChild(row);
+      const ev = el("div", "euler " + (C.euler === 2 ? "ok" : "bad"));
+      ev.appendChild(tex("Đ + M − C = " + C.euler + (C.euler === 2 ? " ✓" : "")));
+      c3.appendChild(ev);
+      const st = el("div", "rline");
+      st.appendChild(document.createTextNode("S toàn phần = "));
+      st.appendChild(el("b", "res", fmt(C.stp) + " " + U + "²"));
+      c3.appendChild(st);
+      box.appendChild(c3);
+    }
+    function renderHud(C) {
+      const s = solid();
+      const L = $("hud-left");
+      L.innerHTML = "";
+      L.appendChild(el("div", "big", s.name));
+      L.appendChild(el("div", null, s.dims.map((d) => d.key + " = " + fmt(state.dims[d.key]) + " " + U).join("   •   ")));
+      const note = el("div", null);
+      note.appendChild(tex(s.dayNote || ""));
+      L.appendChild(note);
+      const R = $("hud-right");
+      R.innerHTML = "";
+      if (state.view === "net") {
+        R.appendChild(el("div", null, "Đang xem HÌNH TRẢI — mỗi mặt ghi diện tích của nó"));
+      } else {
+        R.appendChild(el("div", null, "Kéo chuột để xoay • con lăn để phóng to"));
+        if (state.diag && isFinite(C.diag)) R.appendChild(el("div", null, C.diagName + " ≈ " + fmt(C.diag) + " " + U));
+      }
+    }
+    function renderSection(C) {
+      const g = model();
+      const inp = $("section");
+      inp.max = Math.max(0.5, g.height).toFixed(2);
+      inp.value = Math.min(Number(inp.max), state.secH);
+      state.secH = Number(inp.value);
+      $("sec-val").textContent = fmt(state.secH) + " / " + fmt(g.height) + " " + U;
+      const note = $("sec-note");
+      note.innerHTML = "";
+      if (!state.section) { note.appendChild(document.createTextNode("Bật \"Mặt cắt song song đáy\" ở mục 3 để xem thiết diện.")); return; }
+      const sec = sectionAt(state.secH);
+      if (!sec) { note.appendChild(document.createTextNode("Không cắt được khối tại chiều cao này.")); return; }
+      const s = solid();
+      if (s.kind === "pyramid") {
+        note.appendChild(tex("Thiết diện tại h = " + fmt(sec.z) + " " + U + ": đa giác đều " + sec.n + " cạnh đồng dạng đáy theo tỉ lệ k = " + fmt(sec.k) + "; chu vi = " + fmt(sec.perim) + " " + U + ", diện tích = " + fmt(sec.area) + " " + U + "^{2} (= k^{2} · S_{đáy})."));
+      } else {
+        note.appendChild(tex("Thiết diện tại h = " + fmt(sec.z) + " " + U + ": đa giác " + sec.n + " cạnh bằng hệt đáy (dịch song song); chu vi = " + fmt(sec.perim) + " " + U + ", diện tích = " + fmt(sec.area) + " " + U + "^{2} — không đổi khi mặt cắt chạy lên xuống."));
+      }
+    }
+
+    // ---------- CÂU HỎI KHÁM PHÁ ----------
+    function renderQuiz(C) {
+      const box = $("quiz");
+      box.innerHTML = "";
+      CFG.quiz.forEach((q, i) => {
+        const card = el("div", "qbox");
+        card.appendChild(line("qt", (i + 1) + ".", TXT(q.q, solid())));
+        const row = el("div", "qrow");
+        const inp = document.createElement("input");
+        inp.type = "text"; inp.placeholder = "Dự đoán của bạn…"; inp.value = state.quizGiven[i] || "";
+        inp.oninput = () => { state.quizGiven[i] = inp.value; };
+        inp.onkeydown = (ev) => { if (ev.key === "Enter") gradeQuiz(i); };
+        const btn = el("button", "btn small", "Kiểm tra");
+        btn.onclick = () => gradeQuiz(i);
+        row.append(inp, btn);
+        card.appendChild(row);
+        const ans = el("div", "qans" + (state.quizOpen[i] ? " show" : ""));
+        if (state.quizOpen[i]) fillAns(ans, i, C);
+        card.appendChild(ans);
+        card._ans = ans;
+        box.appendChild(card);
+      });
+    }
+    // Tính lại bằng con số thật (không nhân nháp) khi đổi số đo trong câu hỏi
+    function scaledDims(mult, onlyHeight) {
+      const s = solid(), D = {};
+      s.dims.forEach((d) => { D[d.key] = (!onlyHeight || d.key === s.heightKey) ? state.dims[d.key] * mult : state.dims[d.key]; });
+      return D;
+    }
+    function fillAns(node, i, C, sol) {
+      const s = sol || solid(), q = CFG.quiz[i], c = C || compute();
+      node.innerHTML = "";
+      const bd = el("b", null, "Đáp án: ");
+      bd.appendChild(tex(TXT(q.answer, s) + ". "));
+      node.appendChild(bd);
+      node.appendChild(tex(TXT(q.explain, s)));
+      if (q.key === "scale") {
+        const c2 = compute(s, scaledDims(2, false));
+        node.appendChild(tex("Thử với số đo hiện tại (" + s.dims.map((d) => d.key + " = " + fmt(state.dims[d.key]) + " " + U).join(", ") + "): S_{xq} = " + fmt(c.sxq) + " " + U + "^{2} → " + fmt(c2.sxq) + " " + U + "^{2}; V = " + fmt(c.v) + " " + U + "^{3} → " + fmt(c2.v) + " " + U + "^{3}."));
+      }
+      if (q.key === "height") {
+        const c3 = compute(s, scaledDims(3, true));
+        node.appendChild(tex("Thử với số đo hiện tại: tăng " + s.heightKey + " lên 3 lần → S_{xq} = " + fmt(c.sxq) + " → " + fmt(c3.sxq) + " " + U + "^{2} (gấp " + fmt(c3.sxq / c.sxq) + " lần); V = " + fmt(c.v) + " → " + fmt(c3.v) + " " + U + "^{3} (gấp " + fmt(c3.v / c.v) + " lần)."));
+      }
+      if (q.key === "euler") node.appendChild(tex("Đếm trên hình: Đ = " + c.counts.D + ", C = " + c.counts.C + ", M = " + c.counts.M + " → Đ + M − C = " + c.counts.D + " + " + c.counts.M + " − " + c.counts.C + " = " + c.euler + "."));
+    }
+    function gradeQuiz(i) {
+      const q = CFG.quiz[i], raw = String(state.quizGiven[i] || "");
+      const nums = (raw.match(/[\d.,]+/g) || []).map((x) => parseFloat(String(x).replace(",", "."))).filter((x) => isFinite(x));
+      let ok;
+      if (q.key === "scale") ok = nums.indexOf(4) >= 0 && nums.indexOf(8) >= 0;
+      else if (q.key === "height") ok = nums.indexOf(3) >= 0;
+      else ok = nums.indexOf(2) >= 0;
+      state.quizOpen[i] = true;
+      const card = $("quiz").children[i];
+      const ans = card && card._ans;
+      if (ans) {
+        fillAns(ans, i);
+        const mark = el("b", "qmark " + (ok ? "ok" : "bad"), ok ? " — Chính xác!" : " — Chưa đúng, xem lại phần giải thích.");
+        ans.appendChild(mark);
+        ans.classList.add("show");
+      }
+      beep(ok ? "ok" : "bad");
+      renderAll();
+    }
+
+    // ---------- HÀNH VI ĐIỀU KHIỂN ----------
+    function setSolid(id) {
+      const s = CFG.solids.find((x) => x.id === id);
+      if (!s) return false;
+      state.solidId = id;
+      state.dims = defaultDims(s);
+      state.foldTo = 0;
+      const g = model();
+      state.secH = Math.min(g.height * 0.5, Math.max(0.5, Math.round(g.height * 0.5 * 4) / 4));
+      state.quizOpen = [false, false, false];
+      renderChips(); renderDims(); renderChecks(); renderQuiz(); renderAll();
+      beep("switch");
+      return true;
+    }
+    function setDim(key, value) {
+      const d = solid().dims.find((x) => x.key === key);
+      if (!d) return false;
+      let v = Number(value);
+      if (!isFinite(v)) return false;
+      v = Math.min(d.max, Math.max(d.min, v));
+      state.dims[key] = v;
+      _net.key = ""; _model.key = "";
+      if (solid().kind === "pyramid") {
+        const inr = inradius(solid().basePoly(state.dims)), dk = solid().heightKey;
+        if (state.dims[dk] <= inr) {
+          state.dims[dk] = Math.min(d.max, Math.ceil((inr + d.step) / d.step) * d.step);
+          toast("Trung đoạn phải lớn hơn r = " + fmt(inr) + " " + U + " — đã nâng d lên " + fmt(state.dims[dk]));
+          renderDims();
+        }
+      }
+      const g = model();
+      if (state.secH > g.height) state.secH = Math.max(0.2, g.height * 0.5);
+      renderAll();
+      return true;
+    }
+    function setFlag(k, on) {
+      state[k] = !!on;
+      dirty = true;
+      renderChecks(); renderAll();
+    }
+    function toggleWire(on) { setFlag("wire", on === undefined ? !state.wire : on); syncBoxes(); }
+    function toggleNet(on) {
+      const want = on === undefined ? state.view !== "net" : !!on;
+      state.view = want ? "net" : "3d";
+      state.foldTo = want ? 1 : 0;
+      $("nav-net").classList.toggle("on", want);
+      $("nav-3d").classList.toggle("on", !want);
+      $("btn-net").textContent = want ? "Gấp hình" : "Trải hình";
+      $("btn-net").classList.toggle("on", want);
+      beep("fold");
+      renderAll();
+      return state.view;
+    }
+    function setView(v) {
+      if (v === "net" || v === "3d") toggleNet(v === "net");
+      else if (v === "freeze") toggleFreeze(true);
+      else if (v === "help") toggleHelp(true);
+      return state.view;
+    }
+    function setSection(on, h) {
+      if (on !== undefined) { state.section = !!on; }
+      if (h !== undefined) state.secH = Number(h);
+      syncBoxes(); dirty = true; renderAll();
+      return sectionAt(state.secH);
+    }
+    function rotate(dx, dy) {
+      state.yaw += Number(dx) || 0;
+      state.pitch = Math.min(1.45, Math.max(-1.45, state.pitch + (Number(dy) || 0)));
+      dirty = true;
+      return [state.yaw, state.pitch];
+    }
+    function setZoom(z) { state.zoom = Math.min(180, Math.max(60, Number(z) || 100)); $("zoom").value = state.zoom; dirty = true; renderAll(); }
+    function toggleSpin(on) { state.spin = on === undefined ? !state.spin : !!on; $("btn-spin").classList.toggle("on", state.spin); }
+    function toggleFreeze(on) {
+      state.frozen = on === undefined ? !state.frozen : !!on;
+      document.body.classList.toggle("frozen", state.frozen);
+      $("freeze-hint").classList.toggle("hidden", !state.frozen);
+      $("btn-freeze").classList.toggle("on", state.frozen);
+      setTimeout(sizeCanvas, 60);
+    }
+    function toggleHelp(on) {
+      const show = on === undefined ? !$("help-modal").classList.contains("show") : !!on;
+      $("help-modal").classList.toggle("show", show);
+      $("btn-help").classList.toggle("on", show);
+    }
+    function toggleSound() {
+      state.muted = !state.muted;
+      $("btn-sound").textContent = state.muted ? "🔇" : "🔊";
+      $("btn-sound").classList.toggle("muted", state.muted);
+      toast(state.muted ? "Đã tắt tiếng" : "Đã bật tiếng");
+    }
+    function resetAll() {
+      const s = solid();
+      state.dims = defaultDims(s);
+      state.yaw = 0.72; state.pitch = 0.34; state.zoom = 100; state.spin = false;
+      state.labels = true; state.fill = true; state.wire = false; state.dashed = true; state.diag = false;
+      state.section = false; state.quizOpen = [false, false, false]; state.quizGiven = ["", "", ""];
+      $("zoom").value = 100;
+      _net.key = ""; _model.key = "";
+      const g = model(); state.secH = Math.max(0.5, g.height / 2);
+      toggleNet(false); toggleSpin(false); syncBoxes();
+      renderChips(); renderDims(); renderChecks(); renderAll();
+      toast("Đã đặt lại hình và số đo");
+    }
+    function syncBoxes() {
+      Array.prototype.forEach.call(document.querySelectorAll("#checks input"), (inp) => { inp.checked = !!state[inp.dataset.flag]; });
+    }
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1900);
+    }
+    function goFullscreen() {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen();
+      } catch (e) { toast("Trình duyệt không cho toàn màn hình — dùng F11"); }
+    }
+
+    // ---------- PHIẾU IN OFFLINE KIT (một trang / một khối) ----------
+    function buildPrintSheet() {
+      const s = $("print-sheet");
+      s.innerHTML = "";
+      CFG.solids.forEach((sol, idx) => {
+        const D = defaultDims(sol);
+        const C = compute(sol, D);
+        const page = el("div", "pr-page");
+        page.appendChild(el("div", "pr-title", CFG.title));
+        page.appendChild(el("div", "pr-sub", "Phiếu hình học không gian " + (idx + 1) + "/5 — " + sol.name + " (" + sol.tag + ")"));
+        page.appendChild(el("div", "pr-line"));
+        page.appendChild(el("div", "pr-meta", "Họ và tên: ………………………………………   Lớp: …………   Ngày: ……………………"));
+        page.appendChild(el("div", "pr-meta", "Số đo cho trước: " + sol.dims.map((d) => d.key + " = " + fmt(D[d.key]) + " " + U).join("   •   ")));
+        const img = el("img", "pr-net");
+        img.alt = "Hình trải của " + sol.name;
+        try { img.src = drawNetTo(document.createElement("canvas"), 960, 640, sol, D); } catch (e) { /* bỏ qua nếu trình duyệt chặn canvas */ }
+        page.appendChild(img);
+        page.appendChild(el("div", "pr-f", "Hình 1. Hình trải (khai triển) của " + sol.name + " — hãy gọi tên từng mặt và tính diện tích mỗi mặt."));
+        const b1 = el("div", "pr-f"); b1.appendChild(tex("a) " + sol.formulaSxq + " = ……………………… = ……………… " + U + "^{2}"));
+        const b2 = el("div", "pr-f"); b2.appendChild(tex("b) " + sol.formulaV + " = ……………………… = ……………… " + U + "^{3}"));
+        const b3 = el("div", "pr-f"); b3.appendChild(tex("c) S_{tp} = S_{xq} + diện tích các đáy = ……………………… = ……………… " + U + "^{2}"));
+        const b4 = el("div", "pr-f"); b4.appendChild(tex("d) Đếm hình: Đỉnh = ………, Cạnh = ………, Mặt = ………; kiểm tra Ơ-le: Đ + M − C = ………"));
+        page.append(b1, b2, b3, b4);
+        if (state.answerKey) {
+          const ans = el("div", "pr-ans");
+          ans.appendChild(tex("ĐÁP ÁN (trang này): S_{xq} = " + fmt(C.sxq) + " " + U + "^{2}; V = " + fmt(C.v) + " " + U + "^{3}; S_{tp} = " + fmt(C.stp) + " " + U + "^{2}; Đ + M − C = " + C.counts.D + " + " + C.counts.M + " − " + C.counts.C + " = " + C.euler + ". " + (C.rows[0] ? C.rows[0].t : "")));
+          page.appendChild(ans);
+        }
+        page.appendChild(el("div", "pr-f", "Câu hỏi khám phá"));
+        CFG.quiz.forEach((q, i) => {
+          const d = el("div", "pr-q");
+          d.appendChild(tex((i + 1) + ". " + TXT(q.q, sol).replace("đang chọn", "ở trang này")));
+          d.appendChild(el("div", null, "Trả lời: …………………………………………………………………………………………"));
+          page.appendChild(d);
+          if (state.answerKey) {
+            const a = el("div", "pr-ans");
+            a.appendChild(tex("Đáp án: " + TXT(q.answer, sol) + " — " + TXT(q.explain, sol)));
+            page.appendChild(a);
+          }
+        });
+        page.appendChild(el("div", "pr-foot", CFG.sourceNote + " — Phiếu " + (state.answerKey ? "CÓ đáp án, chỉ giáo viên giữ." : "KHÔNG đáp án, phát cho học sinh.")));
+        s.appendChild(page);
+      });
+    }
+    function doPrint() { buildPrintSheet(); window.print(); }
+
+    // ---------- TỔNG SẮT MÀN HÌNH ----------
+    function renderAll() {
+      const C = compute();
+      renderReadout(C);
+      renderTable(C);
+      renderHud(C);
+      renderSection(C);
+      $("solid-chip").textContent = solid().name;
+      dirty = true;
+      return C;
+    }
+
+    // ---------- VÒNG VẼ (requestAnimationFrame) ----------
+    let prev = 0;
+    function tick(ts) {
+      const dt = Math.min(0.06, (ts - prev) / 1000 || 0);
+      prev = ts;
+      if (state.spin) { state.yaw += dt * CFG.autoSpinSpeed * 2.2; dirty = true; }
+      if (Math.abs(state.fold - state.foldTo) > 0.001) {
+        const dir = state.foldTo > state.fold ? 1 : -1;
+        state.fold = dir > 0 ? Math.min(state.foldTo, state.fold + dt * 1.5) : Math.max(state.foldTo, state.fold - dt * 1.5);
+        dirty = true;
+      } else if (state.fold !== state.foldTo) { state.fold = state.foldTo; dirty = true; }
+      if (dirty) { try { draw(); } catch (e) { /* khung hình lỗi thì bỏ qua lượt vẽ */ } dirty = false; }
+      requestAnimationFrame(tick);
+    }
+
+    // ---------- CHUỘT / CHẠM / CON LĂN ----------
+    let drag = null;
+    cv.addEventListener("pointerdown", (e) => {
+      drag = { x: e.clientX, y: e.clientY };
+      cv.classList.add("dragging");
+      if (cv.setPointerCapture) { try { cv.setPointerCapture(e.pointerId); } catch (er) {} }
+      e.preventDefault();
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      rotate((e.clientX - drag.x) * 0.011, (e.clientY - drag.y) * 0.011);
+      drag = { x: e.clientX, y: e.clientY };
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => cv.addEventListener(ev, () => { drag = null; cv.classList.remove("dragging"); }));
+    cv.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(state.zoom + (e.deltaY < 0 ? 8 : -8)); }, { passive: false });
+    window.addEventListener("resize", sizeCanvas);
+
+    // ---------- BÀN PHÍM (bỏ qua khi con trỏ đang ở ô nhập) ----------
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA") { if (e.key === "Escape") e.target.blur(); return; }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (e.key === "ArrowLeft") { e.preventDefault(); rotate(-0.12, 0); return; }
+      if (e.key === "ArrowRight") { e.preventDefault(); rotate(0.12, 0); return; }
+      if (e.key === "ArrowUp") { e.preventDefault(); rotate(0, -0.1); return; }
+      if (e.key === "ArrowDown") { e.preventDefault(); rotate(0, 0.1); return; }
+      if (k === "+" || k === "=") { setZoom(state.zoom + 10); return; }
+      if (k === "-" || k === "_") { setZoom(state.zoom - 10); return; }
+      if (k === "n") { toggleNet(); return; }
+      if (k === "w") { toggleWire(); return; }
+      if (k === "c") { setSection(!state.section); syncBoxes(); toast(state.section ? "Đã bật mặt cắt song song đáy" : "Đã tắt mặt cắt"); return; }
+      if (k === "b") { toggleFreeze(); return; }
+      if (k === "p") { doPrint(); return; }
+      if (k === "m") { toggleSound(); return; }
+      if (k === "f") { goFullscreen(); return; }
+      if (k === "?" || k === "/") { toggleHelp(); return; }
+      if (k === "escape") { if ($("help-modal").classList.contains("show")) toggleHelp(false); else if (state.frozen) toggleFreeze(false); return; }
+      if (/^[1-5]$/.test(k)) { const s = CFG.solids[parseInt(k, 10) - 1]; if (s) setSolid(s.id); return; }
+      if (k === "r") { resetAll(); return; }
+    });
+
+    // ---------- GẮN NÚT ----------
+    $("nav-3d").onclick = () => setView("3d");
+    $("nav-net").onclick = () => setView("net");
+    $("btn-net").onclick = () => toggleNet();
+    $("btn-spin").onclick = () => toggleSpin();
+    $("btn-reset").onclick = resetAll;
+    $("btn-freeze").onclick = () => toggleFreeze();
+    $("btn-freeze2").onclick = () => toggleFreeze();
+    $("btn-print").onclick = doPrint;
+    $("btn-sound").onclick = toggleSound;
+    $("btn-full").onclick = goFullscreen;
+    $("btn-help").onclick = () => toggleHelp();
+    $("help-close").onclick = () => toggleHelp(false);
+    $("zoom").oninput = (e) => { state.zoom = Number(e.target.value); $("zoom-val").textContent = state.zoom + "%"; dirty = true; };
+    $("section").oninput = (e) => { state.secH = Number(e.target.value); state.section = true; syncBoxes(); renderAll(); };
+    document.addEventListener("pointerdown", () => { if (actx && actx.state === "suspended" && actx.resume) actx.resume(); }, { once: true });
+
+    // ---------- KHỞI ĐỘNG ----------
+    function boot() {
+      const s = solid();
+      state.dims = defaultDims(s);
+      const g = model();
+      state.secH = Math.max(0.5, g.height / 2);
+      // Nối sâu qua dấu # — ví dụ #solid=chop_tu&view=net để gắn vào bài trình chiếu
+      const hp = {};
+      String(location.hash || "").replace(/^#/, "").split("&").forEach((kv) => {
+        const p = kv.split("=");
+        if (p.length === 2) hp[p[0]] = decodeURIComponent(p[1]);
+      });
+      if (hp.solid) setSolid(hp.solid);
+      $("brand-title").textContent = CFG.title;
+      $("brand-sub").textContent = CFG.topic + " • " + CFG.subject + " • quay – đổi số đo – trải mặt – tính S và V";
+      renderChips(); renderDims(); renderChecks(); renderQuiz();
+      if (hp.zoom) setZoom(Number(hp.zoom));
+      if (hp.wire === "1") { state.wire = true; }
+      if (hp.diag === "1") { state.diag = true; }
+      if (hp.section === "1") { state.section = true; }
+      if (hp.big === "1") { document.body.classList.add("big"); }
+      syncBoxes();
+      sizeCanvas(); renderAll(); buildPrintSheet();
+      // Bảng số liệu bên dưới chiếm chỗ sau lượt vẽ đầu tiên, nên khung phải đo lại để hình không bị cắt đáy.
+      const refit = () => { sizeCanvas(); dirty = true; };
+      window.addEventListener("load", refit);
+      setTimeout(refit, 400);
+      if (hp.view === "net") { toggleNet(true); state.fold = 1; dirty = true; }
+      requestAnimationFrame(tick);
+    }
+    boot();
+
+    // Cổng can thiệp khi kiểm thử / khi Thư ký số nối tự động hoá
+    window.DEMO = {
+      CFG, state, $, compute, model, sectionAt, netLayoutFor, netScreen, draw, sizeCanvas,
+      setSolid, setDim, setZoom, rotate, toggleNet, toggleWire, setSection, setFlag, setView,
+      toggleSpin, toggleFreeze, toggleHelp, toggleSound, resetAll, gradeQuiz, buildPrintSheet, renderAll, toast
+    };
+    window.HOCLIEU3D = window.DEMO;
+  </script>
+</body>
+</html>
